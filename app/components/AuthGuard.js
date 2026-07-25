@@ -1,0 +1,44 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import { useAuth } from '../lib/AuthContext';
+
+/**
+ * Redirects unauthenticated users to /login.
+ * Renders nothing (or a spinner) while checking session.
+ */
+export default function AuthGuard({ children }) {
+  const { isAuthenticated, loading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!loading && !isAuthenticated && pathname !== '/login') {
+      router.replace('/login');
+    }
+  }, [loading, isAuthenticated, pathname, router]);
+
+  if (loading) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'linear-gradient(135deg, #0d2b14 0%, #1a4a28 100%)',
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>🌾</div>
+          <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem' }}>Loading AgriConnect…</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated && pathname !== '/login') {
+    return null; // Redirect in progress
+  }
+
+  return children;
+}
