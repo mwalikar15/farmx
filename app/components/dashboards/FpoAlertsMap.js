@@ -112,7 +112,7 @@ export default function FpoAlertsMap({ farmers }) {
         // Fetch alerts for all farmers in parallel
         const alertsPromises = farmersPayload.map(async (farmerData) => {
             try {
-                const res = await fetch(`http://127.0.0.1:8000/api/v1/alerts?lat=${farmerData.lat}&lon=${farmerData.lon}&crops=${farmerData.cropName}`);
+                const res = await fetch(`/api/agro/alerts?lat=${farmerData.lat}&lon=${farmerData.lon}&crops=${farmerData.cropName}`);
                 if (res.ok) {
                     const data = await res.json();
                     return {

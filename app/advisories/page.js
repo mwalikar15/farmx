@@ -8,7 +8,8 @@ const Sidebar     = dynamic(() => import('../components/dashboards/OutbreakSideb
 const DetailPanel = dynamic(() => import('../components/dashboards/AlertDetailPanel'), { ssr: false });
 
 // ─── ONLY ONE EXTERNAL API used: /alerts ──────────────────────────────────────
-const ALERTS_API = 'http://127.0.0.1:8000/api/v1/alerts';
+// Proxied through Next.js to avoid CORS — see app/api/agro/alerts/route.js
+const ALERTS_API = '/api/agro/alerts';
 
 // ─── Bihar crops (hardcoded — replaces the /crops API) ───────────────────────
 const BIHAR_CROPS = [

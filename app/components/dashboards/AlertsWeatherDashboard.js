@@ -20,7 +20,7 @@ export default function AlertsWeatherDashboard({ farms, cropSeasons }) {
 
       try {
         setLoading(true);
-        const res = await fetch(`http://127.0.0.1:8000/api/v1/alerts?lat=${lat}&lon=${lon}&crops=${crop}`);
+        const res = await fetch(`/api/agro/alerts?lat=${lat}&lon=${lon}&crops=${crop}`);
         if (res.ok) {
           const result = await res.json();
           setData(result);

@@ -24,7 +24,7 @@ function FarmOverviewCard({ farm, cropSeasons }) {
       for (const cs of cropSeasons) {
         if (!cs.sowing_date) continue;
         try {
-          const res = await fetch(`http://127.0.0.1:8000/agronomy/today/${cs.crop_name.toLowerCase()}?sowing_date=${cs.sowing_date.split('T')[0]}`);
+          const res = await fetch(`/api/agro/today/${cs.crop_name.toLowerCase()}?sowing_date=${cs.sowing_date.split('T')[0]}`);
           if (res.ok) {
             const data = await res.json();
             dataMap[cs.id] = data;
