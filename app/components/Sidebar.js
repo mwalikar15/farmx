@@ -23,6 +23,8 @@ const ALL_NAV_ITEMS = [
   { href: '/advisories', label: 'Pest & Disease Alerts', icon: 'bi-shield-exclamation' },
   { href: '/broadcasts', label: 'Broadcasts', icon: 'bi-megaphone-fill', roles: ['system_admin', 'fpo_admin'] },
   { href: '/support', label: 'Support & Q&A', icon: 'bi-headset', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
+  { section: 'Field Intelligence' },
+  { href: '/satellite', label: 'Satellite Monitor', icon: 'bi-bandaid', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
   { section: 'Knowledge & AI' },
   { href: '/education', label: 'POP & Education', icon: 'bi-journal-richtext' },
   { href: '/pop-library', label: 'POP Library', icon: 'bi-file-earmark-spreadsheet-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },

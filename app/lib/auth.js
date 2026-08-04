@@ -131,10 +131,10 @@ export function getCurrentUser() {
  */
 export const ROLE_NAV = {
   system_admin: 'all',
-  fpo_admin: ['/', '/farmers', '/farmers/new', '/fpos', '/produce', '/directories/storage', '/directories/equipment', '/directories/soil-labs', '/agro-waste', '/advisories', '/broadcasts', '/education', '/schemes', '/chatbot', '/support', '/pop-library'],
-  fpo: ['/', '/farmers', '/farmers/new', '/produce', '/directories/storage', '/directories/equipment', '/directories/soil-labs', '/agro-waste', '/advisories', '/broadcasts', '/education', '/schemes', '/chatbot', '/support', '/pop-library'],
+  fpo_admin: ['/', '/farmers', '/farmers/new', '/fpos', '/produce', '/directories/storage', '/directories/equipment', '/directories/soil-labs', '/agro-waste', '/advisories', '/broadcasts', '/education', '/schemes', '/chatbot', '/support', '/pop-library', '/satellite'],
+  fpo: ['/', '/farmers', '/farmers/new', '/produce', '/directories/storage', '/directories/equipment', '/directories/soil-labs', '/agro-waste', '/advisories', '/broadcasts', '/education', '/schemes', '/chatbot', '/support', '/pop-library', '/satellite'],
   aadhatiya: ['/produce', '/directories/storage'],
-  agronomist: ['/', '/advisories', '/education', '/schemes', '/chatbot', '/farmers', '/support', '/pop-library'],
+  agronomist: ['/', '/advisories', '/education', '/schemes', '/chatbot', '/farmers', '/support', '/pop-library', '/satellite'],
   farmer: ['/', '/produce', '/directories/storage', '/directories/equipment', '/directories/soil-labs', '/agro-waste', '/advisories', '/education', '/schemes', '/chatbot', '/support', '/pop-library'],
 };
 
