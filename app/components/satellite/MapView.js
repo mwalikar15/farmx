@@ -4,7 +4,7 @@ import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { getNDVIColor } from "@/utils/colorScale";
+import { getNDVIColor } from "../../utils/colorScale";
 import Legend from "./Legend";
 
 // Fix resize issue
