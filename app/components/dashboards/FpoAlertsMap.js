@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
+import { withBase } from '../../lib/basePath';
 
 function loadCSS(href) {
   if (typeof document === 'undefined') return;
@@ -112,7 +113,7 @@ export default function FpoAlertsMap({ farmers }) {
         // Fetch alerts for all farmers in parallel
         const alertsPromises = farmersPayload.map(async (farmerData) => {
             try {
-                const res = await fetch(`/api/agro/alerts?lat=${farmerData.lat}&lon=${farmerData.lon}&crops=${farmerData.cropName}`);
+                const res = await fetch(withBase(`/api/agro/alerts?lat=${farmerData.lat}&lon=${farmerData.lon}&crops=${farmerData.cropName}`));
                 if (res.ok) {
                     const data = await res.json();
                     return {

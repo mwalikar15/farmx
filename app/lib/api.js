@@ -1,7 +1,9 @@
 // app/lib/api.js
 // Client-side fetch helper used by all page components
 
-const BASE = '';  // same origin
+// next/link and useRouter automatically prepend basePath, but fetch() does not.
+// NEXT_PUBLIC_BASE_PATH is set in next.config.mjs env{} so it stays in sync.
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 async function apiFetch(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {

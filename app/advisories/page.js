@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import { withBase } from '../lib/basePath';
 
 const PestMap     = dynamic(() => import('../components/dashboards/PestOutbreakMap'),  { ssr: false });
 const Sidebar     = dynamic(() => import('../components/dashboards/OutbreakSidebar'),  { ssr: false });
@@ -9,7 +10,7 @@ const DetailPanel = dynamic(() => import('../components/dashboards/AlertDetailPa
 
 // ─── ONLY ONE EXTERNAL API used: /alerts ──────────────────────────────────────
 // Proxied through Next.js to avoid CORS — see app/api/agro/alerts/route.js
-const ALERTS_API = '/api/agro/alerts';
+const ALERTS_API = withBase('/api/agro/alerts');
 
 // ─── Bihar crops (hardcoded — replaces the /crops API) ───────────────────────
 const BIHAR_CROPS = [
@@ -98,7 +99,7 @@ export default function BiharOutbreakDashboard() {
   // ─── 1. Load geo data from local JSON ─────────────────────────────────────
   //        — No /districts or /crops API calls —
   useEffect(() => {
-    fetch('/bihar-districts-blocks.json')
+    fetch(withBase('/bihar-districts-blocks.json'))
       .then(r => r.json())
       .then(data => {
         setBiharGeo(data);

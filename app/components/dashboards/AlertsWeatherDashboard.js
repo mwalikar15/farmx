@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { withBase } from '../../lib/basePath';
 
 export default function AlertsWeatherDashboard({ farms, cropSeasons }) {
   const [data, setData] = useState(null);
@@ -20,7 +21,7 @@ export default function AlertsWeatherDashboard({ farms, cropSeasons }) {
 
       try {
         setLoading(true);
-        const res = await fetch(`/api/agro/alerts?lat=${lat}&lon=${lon}&crops=${crop}`);
+        const res = await fetch(withBase(`/api/agro/alerts?lat=${lat}&lon=${lon}&crops=${crop}`));
         if (res.ok) {
           const result = await res.json();
           setData(result);
