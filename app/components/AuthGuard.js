@@ -14,7 +14,7 @@ export default function AuthGuard({ children }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !isAuthenticated && !pathname.endsWith('/login')) {
+    if (!loading && !isAuthenticated && !/\/login\/?$/.test(pathname)) {
       router.replace('/login');
     }
   }, [loading, isAuthenticated, pathname, router]);
@@ -36,7 +36,7 @@ export default function AuthGuard({ children }) {
     );
   }
 
-  if (!isAuthenticated && !pathname.endsWith('/login')) {
+  if (!isAuthenticated && !/\/login\/?$/.test(pathname)) {
     return null; // Redirect in progress
   }
 

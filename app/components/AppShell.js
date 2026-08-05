@@ -11,7 +11,7 @@ import TopNav from './TopNav';
 export default function AppShell({ children }) {
   const pathname = usePathname();
 
-  if (pathname === '/login') {
+  if (/\/login\/?$/.test(pathname)) {
     return <>{children}</>;
   }
 
