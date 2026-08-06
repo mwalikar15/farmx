@@ -107,9 +107,11 @@ const formatImageType = (type) => {
 };
 
 const appendApiKey = (url, apiKey) => {
-  if (!url || url.includes("appid=")) return url;
-  const separator = url.includes("?") ? "&" : "?";
-  return `${url}${separator}appid=${encodeURIComponent(apiKey)}`;
+  if (!url) return url;
+  const secureUrl = url.replace(/^http:\/\//i, "https://");
+  if (secureUrl.includes("appid=")) return secureUrl;
+  const separator = secureUrl.includes("?") ? "&" : "?";
+  return `${secureUrl}${separator}appid=${encodeURIComponent(apiKey)}`;
 };
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
