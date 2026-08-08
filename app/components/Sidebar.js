@@ -24,6 +24,7 @@ const ALL_NAV_ITEMS = [
   { href: '/broadcasts', label: 'Broadcasts', icon: 'bi-megaphone-fill', roles: ['system_admin', 'fpo_admin'] },
   { href: '/support', label: 'Support & Q&A', icon: 'bi-headset', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
   { section: 'Field Intelligence' },
+  { href: '/weather', label: 'Weather Forecast', icon: 'bi-cloud-sun', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
   { href: '/satellite', label: 'Satellite Monitor', icon: 'bi-bandaid', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
   { section: 'Knowledge & AI' },
   { href: '/education', label: 'POP & Education', icon: 'bi-journal-richtext' },
