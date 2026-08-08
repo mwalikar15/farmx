@@ -10,7 +10,7 @@ const WeatherMap = dynamic(
 );
 
 export default function WeatherForecastPage() {
-  const [date] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [lat, setLat] = useState('28.61');
   const [lon, setLon] = useState('77.21');
   
@@ -100,8 +100,8 @@ export default function WeatherForecastPage() {
               <h3 className="h6 fw-bold mb-4">User Selection</h3>
               
               <div className="mb-3">
-                <label className="d-block fw-semibold small mb-2 text-secondary">Date</label>
-                <input type="date" className="form-control" value={date} readOnly style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed' }} />
+                <label className="d-block fw-semibold small mb-2 text-secondary">Initial Condition Date</label>
+                <input type="date" className="form-control" value={date} onChange={(e) => setDate(e.target.value)} />
               </div>
 
               <div className="mb-3">
@@ -112,7 +112,7 @@ export default function WeatherForecastPage() {
                 </div>
               </div>
 
-              <button className="btn btn-success w-100 fw-semibold" onClick={handleGetForecast} disabled={loading} style={{ backgroundColor: '#1B5E37', borderColor: '#1B5E37' }}>
+              <button className="btn btn-success w-100 fw-semibold" onClick={() => handleGetForecast()} disabled={loading} style={{ backgroundColor: '#1B5E37', borderColor: '#1B5E37' }}>
                 {loading ? 'Fetching...' : 'Get Forecast'}
               </button>
 

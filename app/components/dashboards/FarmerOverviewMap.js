@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { withBase } from '../../lib/basePath';
 
 function loadCSS(href) {
   if (typeof document === 'undefined') return;
@@ -63,7 +64,7 @@ export default function FarmerOverviewMap({ farms, farmer }) {
 
         // Load NDVI tile overlay
         try {
-            const res = await fetch('http://0.0.0.0:8000/api/ndvi-tile-url');
+            const res = await fetch(withBase('/api/ndvi-tile-url'));
             const data = await res.json();
             if (!destroyed && data.status === 'Success') {
                 L.tileLayer(data.tile_url, {
@@ -100,7 +101,7 @@ export default function FarmerOverviewMap({ farms, farmer }) {
                 // Fetch NDVI
                 let ndviValue = 'N/A';
                 try {
-                    const response = await fetch('http://0.0.0.0:8000/api/farmer-ndvi', {
+                    const response = await fetch(withBase('/api/farmer-ndvi'), {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
