@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../lib/AuthContext';
 import { ROLE_NAV } from '../lib/auth';
+import BRAND_CONFIG from '../config/branding';
 
 // Full nav definition — filtered per role below
 const ALL_NAV_ITEMS = [
@@ -113,10 +114,10 @@ export default function Sidebar() {
       <aside className="sidebar" id="sidebar">
         {/* Sidebar Header with close button on mobile */}
         <div className="sidebar-brand">
-          <div className="sidebar-brand-icon">🌾</div>
+          <div className="sidebar-brand-icon">{BRAND_CONFIG.logoIcon}</div>
           <div style={{ flex: 1 }}>
-            <div className="sidebar-brand-text">AgriConnect</div>
-            <div className="sidebar-brand-sub">Farmer Platform</div>
+            <div className="sidebar-brand-text">{BRAND_CONFIG.name}</div>
+            <div className="sidebar-brand-sub">{BRAND_CONFIG.subtitle}</div>
           </div>
           {/* Close button visible only on mobile */}
           <button
@@ -191,10 +192,10 @@ export default function Sidebar() {
             COVERAGE
           </div>
           <div style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.7)' }}>
-            Bihar &amp; Karnataka
+            {BRAND_CONFIG.coverage}
           </div>
           <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', marginTop: '8px' }}>
-            v1.0 MVP
+            {BRAND_CONFIG.version}
           </div>
         </div>
       </aside>

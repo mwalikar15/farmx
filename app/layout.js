@@ -7,11 +7,12 @@ import BootstrapClient from './components/BootstrapClient';
 import { AuthProvider } from './lib/AuthContext';
 import AuthGuard from './components/AuthGuard';
 import AppShell from './components/AppShell';
+import BRAND_CONFIG from './config/branding';
 
 export const metadata = {
-  title: 'AgriConnect — Unified Farmer & Agri-Advisory Platform',
-  description: 'A farmer-centric digital platform for identity, crop history, produce tracking, and climate intelligence across Bihar & Karnataka.',
-  keywords: 'farmer, FPO, agriculture, crop, produce, weather, advisory, Bihar, Karnataka',
+  title: `${BRAND_CONFIG.name} — ${BRAND_CONFIG.subtitle}`,
+  description: BRAND_CONFIG.description,
+  keywords: BRAND_CONFIG.keywords,
 };
 
 export default function RootLayout({ children }) {

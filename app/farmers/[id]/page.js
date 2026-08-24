@@ -122,6 +122,7 @@ export default function FarmerProfilePage() {
 
   // ── Data loading ────────────────────────────────────────────────────────
   const loadAll = useCallback(async () => {
+    if (!params?.id) return;
     setLoading(true);
     try {
       const data = await api.getFarmer(params.id);
@@ -135,21 +136,23 @@ export default function FarmerProfilePage() {
       setLandRecords(landData?.land_records || []);
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
-  }, [params.id]);
+  }, [params?.id]);
 
   const loadFarms = useCallback(async () => {
+    if (!params?.id) return;
     try {
       const data = await api.getFarms(params.id);
       setFarms(data.farms || []);
     } catch (e) { console.error(e); }
-  }, [params.id]);
+  }, [params?.id]);
 
   const reloadCropSeasons = useCallback(async () => {
+    if (!params?.id) return;
     try {
       const data = await api.getFarmerCropSeasons(params.id);
       setCropSeasons(data.crop_seasons || []);
     } catch (e) { console.error(e); }
-  }, [params.id]);
+  }, [params?.id]);
 
   useEffect(() => { loadAll(); }, [loadAll]);
   useEffect(() => { loadFarms(); }, [loadFarms]);

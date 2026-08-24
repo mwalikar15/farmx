@@ -36,12 +36,16 @@ export async function GET(request) {
     const res = await pool.query(`
       SELECT
         f.id, f.name, f.phone_number AS phone, f.village, f.district, f.state,
-        f.address, f.profile_completeness AS completeness, f.created_at,
+        f.address, f.latitude, f.longitude, f.profile_completeness AS completeness, f.created_at,
         fa.aadhaar_masked,
         fpo.id AS fpo_id, fpo.name AS fpo_name
       FROM farmers f
-      LEFT JOIN farmer_aadhaar fa ON fa.farmer_id = f.id
-      LEFT JOIN farmer_fpo_links fl ON fl.farmer_id = f.id AND fl.status = 'active'
+      LEFT JOIN LATERAL (
+        SELECT aadhaar_masked FROM farmer_aadhaar WHERE farmer_id = f.id ORDER BY created_at DESC LIMIT 1
+      ) fa ON true
+      LEFT JOIN LATERAL (
+        SELECT fpo_id FROM farmer_fpo_links WHERE farmer_id = f.id AND status = 'active' ORDER BY created_at DESC LIMIT 1
+      ) fl ON true
       LEFT JOIN fpos fpo ON fpo.id = fl.fpo_id
       ${where}
       ORDER BY f.created_at DESC

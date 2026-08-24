@@ -56,48 +56,83 @@ export default function FpoAlertsMap({ farmers }) {
 
         if (destroyed) return;
 
+        const DISTRICT_COORDS = {
+            'Lucknow': { lat: 26.8467, lon: 80.9462 },
+            'Varanasi': { lat: 25.3176, lon: 82.9739 },
+            'Gorakhpur': { lat: 26.7606, lon: 83.3732 },
+            'Prayagraj': { lat: 25.4358, lon: 81.8463 },
+            'Agra': { lat: 27.1767, lon: 78.0081 },
+            'Meerut': { lat: 28.9845, lon: 77.7064 },
+            'Saharanpur': { lat: 29.9640, lon: 77.5460 },
+        };
+
         // Fetch farms and crop details for all farmers using Promise.all
         const detailsPromises = farmers.map(async farmer => {
             try {
+                let lat = farmer.latitude ? parseFloat(farmer.latitude) : null;
+                let lon = farmer.longitude ? parseFloat(farmer.longitude) : null;
+                let boundary = null;
+
                 // Get farm coordinates
-                const farmsRes = await api.getFarms(farmer.id);
+                const farmsRes = await api.getFarms(farmer.id).catch(() => ({ farms: [] }));
                 // Get farmer crop details
-                const farmerDetailsRes = await api.getFarmer(farmer.id);
-                
-                if (farmsRes.farms && farmsRes.farms.length > 0) {
-                    const farm = farmsRes.farms[0];
-                    let boundary = null;
-                    if (farm.boundary_geojson) {
-                        try { boundary = JSON.parse(farm.boundary_geojson); } catch(e){}
-                    }
-                    
-                    let lat = farm.latitude;
-                    let lon = farm.longitude;
-                    
-                    if ((!lat || !lon) && boundary) {
-                         if (boundary.type === 'Polygon') {
-                            const coords = boundary.coordinates[0];
-                            lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
-                            lon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
-                        } else if (boundary.type === 'MultiPolygon') {
-                            const coords = boundary.coordinates[0][0];
-                            lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
-                            lon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+                const farmerDetailsRes = await api.getFarmer(farmer.id).catch(() => ({ crop_seasons: [] }));
+
+                if (farmsRes?.farms && farmsRes.farms.length > 0) {
+                    for (const farm of farmsRes.farms) {
+                        let fLat = farm.latitude ? parseFloat(farm.latitude) : null;
+                        let fLon = farm.longitude ? parseFloat(farm.longitude) : null;
+                        let fBoundary = null;
+
+                        if (farm.boundary_geojson) {
+                            try { fBoundary = JSON.parse(farm.boundary_geojson); } catch(e){}
+                        } else if (farm.center_geojson) {
+                            try {
+                                const center = JSON.parse(farm.center_geojson);
+                                if (center?.coordinates) {
+                                    fLon = center.coordinates[0];
+                                    fLat = center.coordinates[1];
+                                }
+                            } catch(e){}
+                        }
+
+                        if ((!fLat || !fLon) && fBoundary) {
+                            if (fBoundary.type === 'Polygon' && fBoundary.coordinates?.[0]?.length) {
+                                const coords = fBoundary.coordinates[0];
+                                fLat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+                                fLon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+                            } else if (fBoundary.type === 'MultiPolygon' && fBoundary.coordinates?.[0]?.[0]?.length) {
+                                const coords = fBoundary.coordinates[0][0];
+                                fLat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+                                fLon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+                            }
+                        }
+
+                        if (fLat && fLon) {
+                            lat = fLat;
+                            lon = fLon;
+                            boundary = fBoundary;
+                            break;
                         }
                     }
+                }
 
-                    if (lat && lon) {
-                        const cropSeason = farmerDetailsRes.crop_seasons?.[0];
-                        const cropName = cropSeason?.crop_name || 'Paddy';
-                        return {
-                            id: farmer.id,
-                            name: farmer.name,
-                            lat,
-                            lon,
-                            boundary,
-                            cropName
-                        };
-                    }
+                if ((!lat || !lon) && farmer.district && DISTRICT_COORDS[farmer.district]) {
+                    lat = DISTRICT_COORDS[farmer.district].lat;
+                    lon = DISTRICT_COORDS[farmer.district].lon;
+                }
+
+                if (lat && lon) {
+                    const cropSeason = farmerDetailsRes?.crop_seasons?.[0];
+                    const cropName = cropSeason?.crop_name || 'Paddy';
+                    return {
+                        id: farmer.id,
+                        name: farmer.name,
+                        lat,
+                        lon,
+                        boundary,
+                        cropName
+                    };
                 }
             } catch(e) {
                 console.error("Failed to fetch details for farmer", farmer.id, e);

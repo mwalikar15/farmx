@@ -6,6 +6,10 @@
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 async function apiFetch(path, options = {}) {
+  if (path.includes('/undefined') || path.includes('/null')) {
+    return Promise.reject(new Error('Invalid or missing ID parameter'));
+  }
+
   const res = await fetch(`${BASE}${path}`, {
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,
@@ -21,31 +25,31 @@ async function apiFetch(path, options = {}) {
 export const api = {
   // Farmers
   getFarmers: (params = {}) => apiFetch('/api/farmers?' + new URLSearchParams(params)),
-  getFarmer: (id) => apiFetch(`/api/farmers/${id}`),
+  getFarmer: (id) => id ? apiFetch(`/api/farmers/${id}`) : Promise.reject(new Error('Farmer ID required')),
   createFarmer: (data) => apiFetch('/api/farmers', { method: 'POST', body: data }),
-  updateFarmer: (id, data) => apiFetch(`/api/farmers/${id}`, { method: 'PUT', body: data }),
+  updateFarmer: (id, data) => id ? apiFetch(`/api/farmers/${id}`, { method: 'PUT', body: data }) : Promise.reject(new Error('Farmer ID required')),
 
   // FPOs
   getFpos: () => apiFetch('/api/fpos'),
-  getFpo: (id) => apiFetch(`/api/fpos/${id}`),
+  getFpo: (id) => id ? apiFetch(`/api/fpos/${id}`) : Promise.reject(new Error('FPO ID required')),
   createFpo: (data) => apiFetch('/api/fpos', { method: 'POST', body: data }),
-  deleteFpo: (id) => apiFetch(`/api/fpos/${id}`, { method: 'DELETE' }),
+  deleteFpo: (id) => id ? apiFetch(`/api/fpos/${id}`, { method: 'DELETE' }) : Promise.reject(new Error('FPO ID required')),
 
   // Crops & Seasons
   getCrops: () => apiFetch('/api/crops'),
   getSeasons: () => apiFetch('/api/seasons'),
 
   // Farmer Crop Seasons
-  getFarmerCropSeasons: (farmerId) => apiFetch(`/api/farmer-crop-seasons?farmer_id=${farmerId}`),
+  getFarmerCropSeasons: (farmerId) => farmerId ? apiFetch(`/api/farmer-crop-seasons?farmer_id=${farmerId}`) : Promise.reject(new Error('Farmer ID required')),
   createFarmerCropSeason: (data) => apiFetch('/api/farmer-crop-seasons', { method: 'POST', body: data }),
-  deleteFarmerCropSeason: (id) => apiFetch(`/api/farmer-crop-seasons/${id}`, { method: 'DELETE' }),
+  deleteFarmerCropSeason: (id) => id ? apiFetch(`/api/farmer-crop-seasons/${id}`, { method: 'DELETE' }) : Promise.reject(new Error('Crop Season ID required')),
 
   // Farms
-  getFarms: (farmerId) => apiFetch(`/api/farms?farmer_id=${farmerId}`),
-  getFarm: (id) => apiFetch(`/api/farms/${id}`),
+  getFarms: (farmerId) => farmerId ? apiFetch(`/api/farms?farmer_id=${farmerId}`) : Promise.reject(new Error('Farmer ID required')),
+  getFarm: (id) => id ? apiFetch(`/api/farms/${id}`) : Promise.reject(new Error('Farm ID required')),
   createFarm: (data) => apiFetch('/api/farms', { method: 'POST', body: data }),
-  updateFarmGeometry: (id, data) => apiFetch(`/api/farms/${id}`, { method: 'PATCH', body: data }),
-  deleteFarm: (id) => apiFetch(`/api/farms/${id}`, { method: 'DELETE' }),
+  updateFarmGeometry: (id, data) => id ? apiFetch(`/api/farms/${id}`, { method: 'PATCH', body: data }) : Promise.reject(new Error('Farm ID required')),
+  deleteFarm: (id) => id ? apiFetch(`/api/farms/${id}`, { method: 'DELETE' }) : Promise.reject(new Error('Farm ID required')),
 
   // Produce
   getProduce: (params = {}) => apiFetch('/api/produce?' + new URLSearchParams(params)),
@@ -76,14 +80,14 @@ export const api = {
   // Support Tickets
   getTickets: () => apiFetch('/api/support-tickets'),
   createTicket: (data) => apiFetch('/api/support-tickets', { method: 'POST', body: data }),
-  getTicketAnswers: (id) => apiFetch(`/api/support-tickets/${id}/answers`),
-  createAnswer: (id, data) => apiFetch(`/api/support-tickets/${id}/answers`, { method: 'POST', body: data }),
-  resolveTicket: (id) => apiFetch(`/api/support-tickets/${id}/resolve`, { method: 'POST' }),
+  getTicketAnswers: (id) => id ? apiFetch(`/api/support-tickets/${id}/answers`) : Promise.reject(new Error('Ticket ID required')),
+  createAnswer: (id, data) => id ? apiFetch(`/api/support-tickets/${id}/answers`, { method: 'POST', body: data }) : Promise.reject(new Error('Ticket ID required')),
+  resolveTicket: (id) => id ? apiFetch(`/api/support-tickets/${id}/resolve`, { method: 'POST' }) : Promise.reject(new Error('Ticket ID required')),
 
   // POP Library
   getPopLibrary: () => apiFetch('/api/pop-library'),
   createPop: (data) => apiFetch('/api/pop-library', { method: 'POST', body: data }),
-  deletePop: (id) => apiFetch(`/api/pop-library/${id}`, { method: 'DELETE' }),
+  deletePop: (id) => id ? apiFetch(`/api/pop-library/${id}`, { method: 'DELETE' }) : Promise.reject(new Error('POP ID required')),
 
   // Directories
   getStorage: () => apiFetch('/api/directories/storage'),
@@ -91,9 +95,9 @@ export const api = {
   getSoilLabs: () => apiFetch('/api/directories/soil-labs'),
 
   // Weather & AI
-  getWeather: (farmerId) => apiFetch(`/api/weather/${farmerId}`),
-  getAiRecommendations: (farmerId) => apiFetch(`/api/ai-recommendations/${farmerId}`),
-  getLandRecords: (farmerId) => apiFetch(`/api/land-records/${farmerId}`),
+  getWeather: (farmerId) => farmerId ? apiFetch(`/api/weather/${farmerId}`) : Promise.reject(new Error('Farmer ID required')),
+  getAiRecommendations: (farmerId) => farmerId ? apiFetch(`/api/ai-recommendations/${farmerId}`) : Promise.reject(new Error('Farmer ID required')),
+  getLandRecords: (farmerId) => farmerId ? apiFetch(`/api/land-records/${farmerId}`) : Promise.reject(new Error('Farmer ID required')),
 
   // Dashboard stats
   getDashboardStats: () => apiFetch('/api/dashboard/stats'),

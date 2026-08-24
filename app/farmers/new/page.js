@@ -181,8 +181,7 @@ export default function NewFarmerPage() {
                         onChange={e => handleChange('state', e.target.value)}
                       >
                         <option value="">Select State</option>
-                        <option value="Bihar">Bihar</option>
-                        <option value="Karnataka">Karnataka</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
                       </select>
                       {errors.state && <div className="invalid-feedback">{errors.state}</div>}
                     </div>

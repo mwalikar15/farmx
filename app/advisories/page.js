@@ -12,20 +12,21 @@ const DetailPanel = dynamic(() => import('../components/dashboards/AlertDetailPa
 // Proxied through Next.js to avoid CORS — see app/api/agro/alerts/route.js
 const ALERTS_API = withBase('/api/agro/alerts');
 
-// ─── Bihar crops (hardcoded — replaces the /crops API) ───────────────────────
-const BIHAR_CROPS = [
-  'Paddy', 'Wheat', 'Maize', 'Mustard (Rapeseed)', 'Sugarcane', 'Mango',
-  'Litchi', 'Potato', 'Onion', 'Tomato', 'Pigeon Pea (Arhar)',
-  'Lentil (Masur)', 'Soybean', 'Groundnut', 'Jute', 'Banana',
-  'Chilli (Capsicum)', 'Brinjal (Eggplant)', 'Chickpea',
-  'Green Gram (Moong)', 'Sunflower', 'Turmeric', 'Okra (Bhindi)',
+// ─── UP crops ─────────────────────────────────────────────────────────────────
+const UP_CROPS = [
+  'Paddy', 'Wheat', 'Maize', 'Mustard', 'Sugarcane', 'Mango (Dasheri)',
+  'Potato', 'Onion', 'Tomato', 'Pigeon Pea (Arhar)',
+  'Lentil (Masur)', 'Soybean', 'Groundnut', 'Banana',
+  'Chilli', 'Brinjal', 'Chickpea', 'Green Gram (Moong)', 'Turmeric',
 ];
+const BIHAR_CROPS = UP_CROPS;
 
-// ─── Bihar map bounds ─────────────────────────────────────────────────────────
-export const BIHAR_BOUNDS = {
-  center: [25.94, 85.71], zoom: 7,
-  bounds: [[24.28, 83.32], [27.52, 88.30]],
+// ─── UP map bounds ────────────────────────────────────────────────────────────
+export const UP_BOUNDS = {
+  center: [26.8467, 80.9462], zoom: 7,
+  bounds: [[23.87, 77.08], [30.41, 84.63]],
 };
+export const BIHAR_BOUNDS = UP_BOUNDS;
 
 // ─── Alert level helper ───────────────────────────────────────────────────────
 const alertLevel = a =>
@@ -34,7 +35,7 @@ const alertLevel = a =>
 // ─── Breadcrumb ───────────────────────────────────────────────────────────────
 function Breadcrumb({ level, district, block, onNavigate }) {
   const crumbs = [
-    { key: 'state',    label: 'Bihar'    },
+    { key: 'state',    label: 'Uttar Pradesh'    },
     ...(level !== 'state'           ? [{ key: 'district', label: district }] : []),
     ...(level === 'block' && block  ? [{ key: 'block',    label: block    }] : []),
   ];
@@ -99,7 +100,7 @@ export default function BiharOutbreakDashboard() {
   // ─── 1. Load geo data from local JSON ─────────────────────────────────────
   //        — No /districts or /crops API calls —
   useEffect(() => {
-    fetch(withBase('/bihar-districts-blocks.json'))
+    fetch(withBase('/uttar-pradesh-district-blocks.json'))
       .then(r => r.json())
       .then(data => {
         setBiharGeo(data);
@@ -107,14 +108,14 @@ export default function BiharOutbreakDashboard() {
         const districtList = data.map(d => ({
           name:      d.district,
           district:  d.district,
-          state:     'Bihar',
+          state:     'Uttar Pradesh',
           latitude:  d.district_center.latitude,
           longitude: d.district_center.longitude,
           blockCount: d.blocks.length,
         }));
         setDistricts(districtList);
       })
-      .catch(err => console.error('Failed to load bihar-districts-blocks.json:', err));
+      .catch(err => console.error('Failed to load uttar-pradesh-district-blocks.json:', err));
   }, []);
 
   // ─── 2. Fetch alerts for all 38 Bihar districts ────────────────────────────
@@ -307,7 +308,7 @@ export default function BiharOutbreakDashboard() {
           }}>🛡️</div>
           <div>
             <h1 style={{ margin:0, fontSize:'0.97rem', fontWeight:800, color:'#0F172A', letterSpacing:'-0.01em' }}>
-              Bihar Pest &amp; Disease Dashboard
+              Pest &amp; Disease Dashboard
             </h1>
             <div style={{ display:'flex', alignItems:'center', gap:7, marginTop:2 }}>
               <Breadcrumb level={drillLevel} district={selectedDistrict} block={selectedBlock} onNavigate={navigateTo} />
@@ -340,7 +341,7 @@ export default function BiharOutbreakDashboard() {
             }}
           >
             <i className="bi bi-arrow-left" />
-            {drillLevel === 'block' ? `Back to ${selectedDistrict}` : 'Back to Bihar'}
+            {drillLevel === 'block' ? `Back to ${selectedDistrict}` : 'Back to Uttar Pradesh'}
           </button>
         )}
 

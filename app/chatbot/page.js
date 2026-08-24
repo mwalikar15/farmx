@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import BRAND_CONFIG from '../config/branding';
 
 export default function ChatbotPage() {
   const [messages, setMessages] = useState([
-    { role: 'system', content: 'AgriConnect Multilingual AI Assistant' },
-    { role: 'assistant', content: 'Namaste! I am your AgriConnect Assistant. How can I help you today? You can ask me about weather, fertilizers, crop diseases, or government schemes.' }
+    { role: 'system', content: `${BRAND_CONFIG.name} Multilingual AI Assistant` },
+    { role: 'assistant', content: `Namaste! I am your ${BRAND_CONFIG.name} Assistant. How can I help you today? You can ask me about weather, fertilizers, crop diseases, or government schemes.` }
   ]);
   const [input, setInput] = useState('');
   const [language, setLanguage] = useState('en');
@@ -40,7 +41,7 @@ export default function ChatbotPage() {
       <div className="page-header d-flex justify-content-between align-items-center mb-3">
         <div>
           <h1 className="page-title d-flex align-items-center gap-2">
-            <i className="bi bi-robot text-primary"></i> AgriConnect AI
+            <i className="bi bi-robot text-primary"></i> {BRAND_CONFIG.name} AI
           </h1>
         </div>
         <div>

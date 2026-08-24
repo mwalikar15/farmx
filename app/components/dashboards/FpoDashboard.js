@@ -139,8 +139,8 @@ export default function FpoDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {farmers.map(farmer => (
-                    <tr key={farmer.id}>
+                  {farmers.map((farmer, idx) => (
+                    <tr key={`${farmer.id}-${idx}`}>
                       <td>
                         <div className="d-flex align-items-center gap-2">
                           <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'var(--agri-primary-bg)', color: 'var(--agri-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.82rem', fontWeight: 700 }}>

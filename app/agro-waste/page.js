@@ -28,8 +28,7 @@ export default function AgroWastePage() {
          </select>
          <select className="form-select">
             <option value="">All Regions</option>
-            <option value="bihar">Bihar</option>
-            <option value="karnataka">Karnataka</option>
+            <option value="uttar pradesh">Uttar Pradesh</option>
          </select>
          <select className="form-select">
             <option value="">Availability</option>

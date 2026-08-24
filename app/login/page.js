@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../lib/AuthContext';
 import { USERS } from '../lib/auth';
+import BRAND_CONFIG from '../config/branding';
 
 const ROLE_INFO = {
   system_admin:  { icon: 'bi-shield-fill-check', color: '#1565C0', bg: '#E3F2FD', label: 'System Admin', desc: 'Full platform access — farmers, FPOs, content & broadcasts' },
@@ -84,16 +85,16 @@ export default function LoginPage() {
               background: 'linear-gradient(135deg, #4CAF50, #81C784)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '28px', boxShadow: '0 8px 24px rgba(76,175,80,0.4)',
-            }}>🌾</div>
+            }}>{BRAND_CONFIG.logoIcon}</div>
             <div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.5px', lineHeight: 1 }}>AgriConnect</div>
-              <div style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.55)', marginTop: '4px' }}>Unified Farmer &amp; Advisory Platform</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.5px', lineHeight: 1 }}>{BRAND_CONFIG.name}</div>
+              <div style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.55)', marginTop: '4px' }}>{BRAND_CONFIG.subtitle}</div>
             </div>
           </div>
 
           <h1 style={{ fontSize: '1.9rem', fontWeight: 700, color: '#fff', lineHeight: 1.3, marginBottom: '16px' }}>
             Empowering farmers<br />
-            <span style={{ color: '#81C784' }}>across Bihar &amp; Karnataka</span>
+            <span style={{ color: '#81C784' }}>across {BRAND_CONFIG.coverage}</span>
           </h1>
           <p style={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.7, fontSize: '0.9rem', marginBottom: '32px' }}>
             A single farmer profile — identity, crop history, produce data, climate intelligence, and agronomic advisory — all in one place.
@@ -109,7 +110,7 @@ export default function LoginPage() {
 
           <div style={{ marginTop: '40px', padding: '14px', borderRadius: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
             <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Coverage</div>
-            <div style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.75)' }}>Bihar &amp; Karnataka · v1.0 MVP</div>
+            <div style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.75)' }}>{BRAND_CONFIG.coverage} · {BRAND_CONFIG.version}</div>
           </div>
         </div>
 

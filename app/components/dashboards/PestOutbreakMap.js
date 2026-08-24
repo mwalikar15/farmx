@@ -75,7 +75,7 @@ function markerSVG(risk, alertCount, isBlock) {
 function buildPopup(name, alerts, weather, level) {
   const risk = getRisk(alerts);
   const rs = RISK_STYLE[risk];
-  const loc = level === 'state' ? 'District · Bihar' : level === 'district' ? 'Block · Bihar' : 'Bihar';
+  const loc = level === 'state' ? 'District · Uttar Pradesh' : level === 'district' ? 'Block · Uttar Pradesh' : 'Uttar Pradesh';
 
   const weatherRow = weather ? `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
@@ -164,7 +164,7 @@ export default function PestOutbreakMap({
         if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; }
 
         const L = window.L;
-        const [clat, clon] = biharBounds?.center ?? [25.94, 85.71];
+        const [clat, clon] = biharBounds?.center ?? [26.8467, 80.9462];
         const zoom         = biharBounds?.zoom   ?? 7;
 
         const map = L.map(containerRef.current, {
@@ -179,13 +179,13 @@ export default function PestOutbreakMap({
           subdomains:'abcd', maxZoom:19,
         }).addTo(map);
 
-        // Bihar state boundary hint
+        // State boundary hint
         if (biharBounds?.bounds) {
           L.rectangle(biharBounds.bounds, {
             color:'#1B5E37', weight:2, dashArray:'6 4',
             fill:false, interactive:false, opacity:0.6,
           }).addTo(map);
-          // Shade outside Bihar
+          // Shade outside
           const world = [[-90,-180],[-90,180],[90,180],[90,-180]];
           const [[s,w],[n,e]] = biharBounds.bounds;
           L.polygon([world,[[s,w],[s,e],[n,e],[n,w]]], {
@@ -193,16 +193,16 @@ export default function PestOutbreakMap({
           }).addTo(map);
         }
 
-        // "Bihar" label
+        // "Uttar Pradesh" label
         const labelIcon = L.divIcon({
           className:'',
           html:`<div style="background:rgba(27,94,55,0.82);color:#fff;border-radius:20px;
             padding:3px 10px;font-size:11px;font-weight:700;font-family:Inter,sans-serif;
             border:1.5px solid rgba(255,255,255,0.35);white-space:nowrap;
-            box-shadow:0 2px 8px rgba(0,0,0,0.18);">Bihar, India</div>`,
-          iconSize:[100,24], iconAnchor:[50,12],
+            box-shadow:0 2px 8px rgba(0,0,0,0.18);">Uttar Pradesh, India</div>`,
+          iconSize:[120,24], iconAnchor:[60,12],
         });
-        L.marker([25.94, 85.71], { icon:labelIcon, interactive:false, zIndexOffset:-1000 }).addTo(map);
+        L.marker([26.8467, 80.9462], { icon:labelIcon, interactive:false, zIndexOffset:-1000 }).addTo(map);
 
         markerLayer.current = L.layerGroup().addTo(map);
         readyRef.current = true;

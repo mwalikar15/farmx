@@ -79,42 +79,76 @@ export default function FpoOverviewMap({ farmers }) {
 
         if (destroyed) return;
 
+        const DISTRICT_COORDS = {
+            'Lucknow': { lat: 26.8467, lon: 80.9462 },
+            'Varanasi': { lat: 25.3176, lon: 82.9739 },
+            'Gorakhpur': { lat: 26.7606, lon: 83.3732 },
+            'Prayagraj': { lat: 25.4358, lon: 81.8463 },
+            'Agra': { lat: 27.1767, lon: 78.0081 },
+            'Meerut': { lat: 28.9845, lon: 77.7064 },
+            'Saharanpur': { lat: 29.9640, lon: 77.5460 },
+        };
+
         // Fetch farms for all farmers using Promise.all
         const farmsPromises = farmers.map(async farmer => {
             try {
-                const res = await api.getFarms(farmer.id);
-                if (res.farms && res.farms.length > 0) {
-                    const farm = res.farms[0]; // Take the first farm
-                    
-                    let boundary = null;
-                    if (farm.boundary_geojson) {
-                        try { boundary = JSON.parse(farm.boundary_geojson); } catch(e){}
-                    }
-                    
-                    let lat = farm.latitude;
-                    let lon = farm.longitude;
-                    
-                    if ((!lat || !lon) && boundary) {
-                         if (boundary.type === 'Polygon') {
-                            const coords = boundary.coordinates[0];
-                            lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
-                            lon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
-                        } else if (boundary.type === 'MultiPolygon') {
-                            const coords = boundary.coordinates[0][0];
-                            lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
-                            lon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+                let lat = farmer.latitude ? parseFloat(farmer.latitude) : null;
+                let lon = farmer.longitude ? parseFloat(farmer.longitude) : null;
+                let boundary = null;
+
+                const res = await api.getFarms(farmer.id).catch(() => ({ farms: [] }));
+                if (res?.farms && res.farms.length > 0) {
+                    for (const farm of res.farms) {
+                        let fLat = farm.latitude ? parseFloat(farm.latitude) : null;
+                        let fLon = farm.longitude ? parseFloat(farm.longitude) : null;
+                        let fBoundary = null;
+
+                        if (farm.boundary_geojson) {
+                            try { fBoundary = JSON.parse(farm.boundary_geojson); } catch(e){}
+                        } else if (farm.center_geojson) {
+                            try {
+                                const center = JSON.parse(farm.center_geojson);
+                                if (center?.coordinates) {
+                                    fLon = center.coordinates[0];
+                                    fLat = center.coordinates[1];
+                                }
+                            } catch(e){}
+                        }
+
+                        if ((!fLat || !fLon) && fBoundary) {
+                            if (fBoundary.type === 'Polygon' && fBoundary.coordinates?.[0]?.length) {
+                                const coords = fBoundary.coordinates[0];
+                                fLat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+                                fLon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+                            } else if (fBoundary.type === 'MultiPolygon' && fBoundary.coordinates?.[0]?.[0]?.length) {
+                                const coords = fBoundary.coordinates[0][0];
+                                fLat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+                                fLon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+                            }
+                        }
+
+                        if (fLat && fLon) {
+                            lat = fLat;
+                            lon = fLon;
+                            boundary = fBoundary;
+                            break;
                         }
                     }
+                }
 
-                    if (lat && lon) {
-                        return {
-                            id: farmer.id,
-                            name: farmer.name,
-                            lat,
-                            lon,
-                            boundary
-                        };
-                    }
+                if ((!lat || !lon) && farmer.district && DISTRICT_COORDS[farmer.district]) {
+                    lat = DISTRICT_COORDS[farmer.district].lat;
+                    lon = DISTRICT_COORDS[farmer.district].lon;
+                }
+
+                if (lat && lon) {
+                    return {
+                        id: farmer.id,
+                        name: farmer.name,
+                        lat,
+                        lon,
+                        boundary
+                    };
                 }
             } catch(e) {
                 console.error("Failed to fetch farm for", farmer.id, e);
@@ -182,10 +216,17 @@ export default function FpoOverviewMap({ farmers }) {
             
             const customIcon = L.divIcon({
                 className: 'custom-ndvi-marker',
-                html: `<div style="background-color: ${color}; color: ${textColor}; border: 2px solid white; border-radius: 12px; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">${ndviDisplay}</div>`,
-                iconSize: [40, 24],
-                iconAnchor: [20, 12],
-                popupAnchor: [0, -12]
+                html: `
+                  <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));">
+                    <svg width="36" height="46" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18 1C8.611 1 1 8.611 1 18C1 29.25 18 45 18 45C18 45 35 29.25 35 18C35 8.611 27.389 1 18 1Z" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>
+                      <text x="18" y="22" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="800" font-family="Inter, system-ui, -apple-system, sans-serif">${ndviDisplay}</text>
+                    </svg>
+                  </div>
+                `,
+                iconSize: [36, 46],
+                iconAnchor: [18, 46],
+                popupAnchor: [0, -46]
             });
 
             const marker = L.marker([farmerData.lat, farmerData.lon], { icon: customIcon }).addTo(map);
@@ -240,6 +281,12 @@ export default function FpoOverviewMap({ farmers }) {
         )}
         <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
       </div>
+      <style>{`
+        .custom-ndvi-marker {
+          background: transparent !important;
+          border: none !important;
+        }
+      `}</style>
       <div className="card-footer bg-white py-3">
          <div className="d-flex flex-wrap gap-4 justify-content-center" style={{ fontSize: '0.85rem', color: '#495057' }}>
             <div className="d-flex align-items-center"><span style={{ width: 16, height: 16, borderRadius: 2, background: '#1a9641', marginRight: 8, border: '1px solid #dee2e6' }}></span> Dense Vegetation (&gt; 0.6)</div>

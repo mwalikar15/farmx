@@ -92,8 +92,7 @@ export default function BroadcastsPage() {
                                     <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>State / Region</label>
                                     <select className="form-select form-select-sm mt-1">
                                        <option>All Regions</option>
-                                       <option>Bihar</option>
-                                       <option>Karnataka</option>
+                                       <option>Uttar Pradesh</option>
                                     </select>
                                  </div>
                                  

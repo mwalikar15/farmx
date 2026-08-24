@@ -41,7 +41,7 @@ export default function FarmersListPage() {
       <div className="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
         <div>
           <h1 className="page-title">Farmers</h1>
-          <p className="page-subtitle">{total} farmer records across Bihar &amp; Karnataka</p>
+          <p className="page-subtitle">{total} farmer records across Uttar Pradesh</p>
         </div>
         <Link href="/farmers/new" className="btn btn-primary">
           <i className="bi bi-person-plus me-2"></i>Register Farmer
@@ -68,8 +68,7 @@ export default function FarmersListPage() {
           id="state-filter"
         >
           <option value="">All States</option>
-          <option value="Bihar">Bihar</option>
-          <option value="Karnataka">Karnataka</option>
+          <option value="Uttar Pradesh">Uttar Pradesh</option>
         </select>
         <select
           className="form-select"
@@ -109,8 +108,8 @@ export default function FarmersListPage() {
                 </tr>
               </thead>
               <tbody>
-                {farmers.map(farmer => (
-                  <tr key={farmer.id}>
+                {farmers.map((farmer, idx) => (
+                  <tr key={`${farmer.id}-${idx}`}>
                     <td>
                       <Link href={`/farmers/${farmer.id}`} style={{ textDecoration: 'none', color: 'var(--agri-text-primary)', fontWeight: 600 }}>
                         <div className="d-flex align-items-center gap-2">

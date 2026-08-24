@@ -34,7 +34,17 @@ function getNdviColor(value) {
   return '#d7191c';
 }
 
-export default function FarmerOverviewMap({ farms, farmer }) {
+const DISTRICT_COORDS = {
+  'Lucknow': { lat: 26.8467, lon: 80.9462 },
+  'Varanasi': { lat: 25.3176, lon: 82.9739 },
+  'Gorakhpur': { lat: 26.7606, lon: 83.3732 },
+  'Prayagraj': { lat: 25.4358, lon: 81.8463 },
+  'Agra': { lat: 27.1767, lon: 78.0081 },
+  'Meerut': { lat: 28.9845, lon: 77.7064 },
+  'Saharanpur': { lat: 29.9640, lon: 77.5460 },
+};
+
+export default function FarmerOverviewMap({ farms = [], farmer }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const [loading, setLoading] = useState(true);
@@ -47,7 +57,6 @@ export default function FarmerOverviewMap({ farms, farmer }) {
         loadCSS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
         await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
 
-        // Wait for Leaflet to fully load if the script was just added by another component
         while (!window.L) {
           await new Promise(r => setTimeout(r, 100));
         }
@@ -55,7 +64,18 @@ export default function FarmerOverviewMap({ farms, farmer }) {
         if (destroyed || !mapContainerRef.current) return;
 
         const L = window.L;
-        const map = L.map(mapContainerRef.current).setView([20.5937, 78.9629], 5);
+
+        let defaultLat = 26.8467;
+        let defaultLon = 80.9462;
+        if (farmer?.latitude && farmer?.longitude) {
+          defaultLat = parseFloat(farmer.latitude);
+          defaultLon = parseFloat(farmer.longitude);
+        } else if (farmer?.district && DISTRICT_COORDS[farmer.district]) {
+          defaultLat = DISTRICT_COORDS[farmer.district].lat;
+          defaultLon = DISTRICT_COORDS[farmer.district].lon;
+        }
+
+        const map = L.map(mapContainerRef.current).setView([defaultLat, defaultLon], 13);
         mapInstanceRef.current = map;
 
         L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
@@ -81,24 +101,60 @@ export default function FarmerOverviewMap({ farms, farmer }) {
         const bounds = L.latLngBounds();
         let hasBounds = false;
 
-        for (const farm of farms) {
+        for (const farm of (farms || [])) {
+            let boundary = null;
+            let lat = farm.latitude ? parseFloat(farm.latitude) : null;
+            let lon = farm.longitude ? parseFloat(farm.longitude) : null;
+
             if (farm.boundary_geojson) {
-                const boundary = JSON.parse(farm.boundary_geojson);
-                let lat = 0;
-                let lon = 0;
-                
-                // Calculate centroid
-                if (boundary.type === 'Polygon') {
+                try {
+                    boundary = typeof farm.boundary_geojson === 'string'
+                      ? JSON.parse(farm.boundary_geojson)
+                      : farm.boundary_geojson;
+                } catch(e) {
+                    console.error("Error parsing boundary_geojson:", e);
+                }
+            }
+
+            if ((!lat || !lon) && farm.center_geojson) {
+                try {
+                    const center = typeof farm.center_geojson === 'string'
+                      ? JSON.parse(farm.center_geojson)
+                      : farm.center_geojson;
+                    if (center?.coordinates) {
+                        lon = center.coordinates[0];
+                        lat = center.coordinates[1];
+                    }
+                } catch(e) {}
+            }
+
+            // Compute centroid if boundary exists but no lat/lon
+            if ((!lat || !lon) && boundary) {
+                if (boundary.type === 'Polygon' && boundary.coordinates?.[0]?.length) {
                     const coords = boundary.coordinates[0];
                     lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
                     lon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
-                } else if (boundary.type === 'MultiPolygon') {
+                } else if (boundary.type === 'MultiPolygon' && boundary.coordinates?.[0]?.[0]?.length) {
                     const coords = boundary.coordinates[0][0];
                     lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
                     lon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
                 }
-                
-                // Fetch NDVI
+            }
+
+            // Fallback to farmer profile coordinates
+            if ((!lat || !lon) && farmer?.latitude && farmer?.longitude) {
+                lat = parseFloat(farmer.latitude);
+                lon = parseFloat(farmer.longitude);
+            }
+
+            // Fallback to UP district coords
+            if ((!lat || !lon) && (farm.district || farmer?.district) && DISTRICT_COORDS[farm.district || farmer?.district]) {
+                const d = DISTRICT_COORDS[farm.district || farmer?.district];
+                lat = d.lat;
+                lon = d.lon;
+            }
+
+            if (lat && lon) {
                 let ndviValue = 'N/A';
                 try {
                     const response = await fetch(withBase('/api/farmer-ndvi'), {
@@ -106,7 +162,7 @@ export default function FarmerOverviewMap({ farms, farmer }) {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             id: farm.id,
-                            name: farm.name || farmer.name,
+                            name: farm.name || farmer?.name,
                             lat,
                             lon,
                             boundary
@@ -114,7 +170,7 @@ export default function FarmerOverviewMap({ farms, farmer }) {
                     });
                     const res = await response.json();
                     if (res && res.status === 'Success') {
-                        ndviValue = res.farmer_ndvi.ndvi !== null ? res.farmer_ndvi.ndvi : 'N/A';
+                        ndviValue = res.farmer_ndvi?.ndvi !== null ? res.farmer_ndvi.ndvi : 'N/A';
                     }
                 } catch (e) {
                     console.error("Failed to fetch NDVI for farm", farm.id, e);
@@ -123,21 +179,44 @@ export default function FarmerOverviewMap({ farms, farmer }) {
                 if (destroyed) return;
 
                 const color = getNdviColor(ndviValue);
-                const geoJsonLayer = L.geoJSON(boundary, {
-                    style: { color: '#2563eb', weight: 2, fillColor: '#3b82f6', fillOpacity: 0.4 }
-                }).addTo(map);
-                
-                bounds.extend(geoJsonLayer.getBounds());
-                hasBounds = true;
 
-                const marker = L.marker([lat, lon]).addTo(map);
+                if (boundary) {
+                    const geoJsonLayer = L.geoJSON(boundary, {
+                        style: { color: '#2563eb', weight: 2.5, fillColor: '#3b82f6', fillOpacity: 0.4 }
+                    }).addTo(map);
+                    bounds.extend(geoJsonLayer.getBounds());
+                    hasBounds = true;
+                } else {
+                    bounds.extend([lat, lon]);
+                    hasBounds = true;
+                }
+
+                const ndviDisplay = typeof ndviValue === 'number' ? ndviValue.toFixed(2) : ndviValue;
+                const textColor = (color === '#1a9641' || color === '#d7191c' || color === '#6b7280') ? 'white' : '#333';
+
+                const customIcon = L.divIcon({
+                    className: 'custom-ndvi-marker',
+                    html: `
+                      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));">
+                        <svg width="36" height="46" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M18 1C8.611 1 1 8.611 1 18C1 29.25 18 45 18 45C18 45 35 29.25 35 18C35 8.611 27.389 1 18 1Z" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>
+                          <text x="18" y="22" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="800" font-family="Inter, system-ui, -apple-system, sans-serif">${ndviDisplay}</text>
+                        </svg>
+                      </div>
+                    `,
+                    iconSize: [36, 46],
+                    iconAnchor: [18, 46],
+                    popupAnchor: [0, -46]
+                });
+
+                const marker = L.marker([lat, lon], { icon: customIcon }).addTo(map);
                 marker.bindPopup(`
                     <div style="text-align: center; padding: 8px;">
-                        <strong style="font-size: 1.1rem; display: block; margin-bottom: 4px;">${farm.name || farmer.name}</strong>
+                        <strong style="font-size: 1.1rem; display: block; margin-bottom: 4px;">${farm.name || farmer?.name}</strong>
                         <span style="font-size: 0.85rem; color: #6c757d;">Location: ${lat.toFixed(4)}, ${lon.toFixed(4)}</span><br/>
                         <hr style="margin: 8px 0; border: none; border-top: 1px solid #dee2e6;" />
                         <span style="font-size: 0.85rem; color: #6c757d;">Mean NDVI</span><br/>
-                        <span style="font-size: 1.5rem; font-weight: bold; color: ${color};">${ndviValue}</span>
+                        <span style="font-size: 1.5rem; font-weight: bold; color: ${color};">${typeof ndviValue === 'number' ? ndviValue.toFixed(4) : ndviValue}</span>
                     </div>
                 `);
             }

@@ -8,7 +8,7 @@ export async function GET(request, { params }) {
     const res = await pool.query(`
       SELECT
         f.id, f.name, f.phone_number AS phone, f.village, f.district, f.state,
-        f.address, f.pin_code, f.profile_completeness AS completeness, f.created_at, f.updated_at,
+        f.address, f.pin_code, f.latitude, f.longitude, f.profile_completeness AS completeness, f.created_at, f.updated_at,
         fa.aadhaar_masked,
         fpo.id AS fpo_id, fpo.name AS fpo_name,
         fpo.district AS fpo_district, fpo.state AS fpo_state

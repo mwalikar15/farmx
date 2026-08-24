@@ -138,41 +138,71 @@ export default function FarmerDashboard() {
   const [deletingId, setDeletingId] = useState(null);
   const [deletingFarmId, setDeletingFarmId] = useState(null);
 
+  const [resolvedFarmerId, setResolvedFarmerId] = useState(farmerId);
+
   // ── Data loading ────────────────────────────────────────────────────────
   const loadAll = useCallback(async () => {
-    if (!farmerId) return;
     setLoading(true);
     try {
-      const data = await api.getFarmer(farmerId);
-      setFarmer(data.farmer);
-      setCropSeasons(data.crop_seasons || []);
-      setProduce(data.produce || []);
+      let data = null;
+      let targetId = farmerId;
 
-      const [landData, weatherData] = await Promise.all([
-        api.getLandRecords(farmerId).catch(() => ({ land_records: [] })),
-        api.getWeather(farmerId).catch(() => null),
-      ]);
-      setLandRecords(landData?.land_records || []);
-      setWeather(weatherData?.weather || null);
-    } catch (e) { console.error(e); }
-    finally { setLoading(false); }
+      if (targetId) {
+        try {
+          data = await api.getFarmer(targetId);
+        } catch (_) {
+          targetId = null;
+        }
+      }
+
+      if (!data?.farmer) {
+        const farmersList = await api.getFarmers({ limit: 1 }).catch(() => ({ farmers: [] }));
+        if (farmersList?.farmers && farmersList.farmers.length > 0) {
+          targetId = farmersList.farmers[0].id;
+          data = await api.getFarmer(targetId).catch(() => null);
+        }
+      }
+
+      if (data?.farmer) {
+        setFarmer(data.farmer);
+        setResolvedFarmerId(data.farmer.id);
+        setCropSeasons(data.crop_seasons || []);
+        setProduce(data.produce || []);
+
+        const activeId = data.farmer.id;
+        const [landData, weatherData] = await Promise.all([
+          api.getLandRecords(activeId).catch(() => ({ land_records: [] })),
+          api.getWeather(activeId).catch(() => null),
+        ]);
+        setLandRecords(landData?.land_records || []);
+        setWeather(weatherData?.weather || null);
+      } else {
+        setFarmer(null);
+      }
+    } catch (_) {
+      setFarmer(null);
+    } finally {
+      setLoading(false);
+    }
   }, [farmerId]);
 
   const loadFarms = useCallback(async () => {
-    if (!farmerId) return;
+    const activeId = resolvedFarmerId || farmerId;
+    if (!activeId) return;
     try {
-      const data = await api.getFarms(farmerId);
+      const data = await api.getFarms(activeId);
       setFarms(data.farms || []);
-    } catch (e) { console.error(e); }
-  }, [farmerId]);
+    } catch (_) {}
+  }, [farmerId, resolvedFarmerId]);
 
   const reloadCropSeasons = useCallback(async () => {
-    if (!farmerId) return;
+    const activeId = resolvedFarmerId || farmerId;
+    if (!activeId) return;
     try {
-      const data = await api.getFarmerCropSeasons(farmerId);
+      const data = await api.getFarmerCropSeasons(activeId);
       setCropSeasons(data.crop_seasons || []);
-    } catch (e) { console.error(e); }
-  }, [farmerId]);
+    } catch (_) {}
+  }, [farmerId, resolvedFarmerId]);
 
   useEffect(() => { loadAll(); }, [loadAll]);
   useEffect(() => { loadFarms(); }, [loadFarms]);

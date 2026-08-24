@@ -33,7 +33,7 @@ export default function FposListPage() {
       <div className="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
         <div>
           <h1 className="page-title">Farmer Producer Organisations</h1>
-          <p className="page-subtitle">{fpos.length} FPOs onboarded across Bihar &amp; Karnataka</p>
+          <p className="page-subtitle">{fpos.length} FPOs onboarded across Uttar Pradesh</p>
         </div>
         <button className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newFpoModal">
           <i className="bi bi-building-add me-2"></i>Add FPO
@@ -52,8 +52,8 @@ export default function FposListPage() {
                     <div className="d-flex justify-content-between align-items-start mb-3">
                       <div style={{
                         width: '48px', height: '48px', borderRadius: '14px',
-                        background: `linear-gradient(135deg, ${fpo.state === 'Bihar' ? 'var(--agri-primary-bg)' : '#E3F2FD'}, ${fpo.state === 'Bihar' ? '#C8E6C9' : '#BBDEFB'})`,
-                        color: fpo.state === 'Bihar' ? 'var(--agri-primary)' : 'var(--agri-info)',
+                        background: 'linear-gradient(135deg, var(--agri-primary-bg), #C8E6C9)',
+                        color: 'var(--agri-primary)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontSize: '1.3rem'
                       }}>
@@ -61,8 +61,8 @@ export default function FposListPage() {
                       </div>
                       <div className="d-flex align-items-center gap-2">
                         <span className="badge" style={{
-                          background: fpo.state === 'Bihar' ? 'var(--agri-primary-bg)' : '#E3F2FD',
-                          color: fpo.state === 'Bihar' ? 'var(--agri-primary)' : 'var(--agri-info)',
+                          background: 'var(--agri-primary-bg)',
+                          color: 'var(--agri-primary)',
                           fontSize: '0.72rem', fontWeight: 600
                         }}>
                           {fpo.state}

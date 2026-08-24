@@ -117,7 +117,7 @@ export default function OutbreakSidebar({
   const affected   = Object.values(alertsMap).filter(v => v.length > 0).length;
 
   const LABEL = {
-    state:    { title:'District Monitor', sub:'Bihar · All 38 Districts' },
+    state:    { title:'District Monitor', sub:'Uttar Pradesh · All 75 Districts' },
     district: { title:'Block Monitor',    sub:`${selectedDistrict ?? ''} · All Blocks` },
     block:    { title:'Block Detail',     sub:`${selectedDistrict ?? ''} › ${selectedName ?? ''}` },
   }[drillLevel];

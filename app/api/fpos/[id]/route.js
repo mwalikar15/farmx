@@ -16,12 +16,13 @@ export async function GET(request, { params }) {
     if (!fpoRes.rows.length) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
     const farmersRes = await pool.query(`
-      SELECT fa.id, fa.name, fa.phone_number AS phone, fa.village, fa.district,
+      SELECT DISTINCT ON (fa.id) fa.id, fa.name, fa.phone_number AS phone, fa.village, fa.district, fa.state,
+             fa.latitude, fa.longitude,
              fa.profile_completeness AS completeness, fa.created_at
       FROM farmers fa
       JOIN farmer_fpo_links fl ON fl.farmer_id = fa.id AND fl.status = 'active'
       WHERE fl.fpo_id = $1
-      ORDER BY fa.name
+      ORDER BY fa.id, fa.name
     `, [id]);
 
     const produceRes = await pool.query(`

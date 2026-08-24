@@ -1,5 +1,5 @@
 // scripts/seed.js
-// Seeds all mock data into the real PostgreSQL database
+// Seeds all mock data into the real PostgreSQL database for Uttar Pradesh
 // Run: node scripts/seed.js
 
 import { readFileSync } from 'fs';
@@ -22,21 +22,32 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 async function seed() {
   const client = await pool.connect();
-  console.log('🌱 Starting AgriConnect seed...');
+  console.log('🌱 Starting AgriConnect Uttar Pradesh seed...');
 
   try {
     await client.query('BEGIN');
+
+    console.log('  → Truncating old tables...');
+    await client.query(`
+      TRUNCATE TABLE 
+        fpos, farmers, farmer_aadhaar, farmer_fpo_links, farmer_crop_seasons, 
+        produce_records, agro_waste_records, pest_disease_advisories, 
+        education_content, govt_schemes, storage_locations, soil_test_labs, 
+        equipment_providers, broadcast_messages, support_tickets, 
+        crop_pop_content, land_records, ai_recommendations 
+      CASCADE;
+    `);
 
     // ── FPOs ────────────────────────────────────────────────────────────────
     console.log('  → Seeding FPOs...');
     const fpoResult = await client.query(`
       INSERT INTO fpos (name, registration_no, address, state, district, contact_person, contact_phone)
       VALUES
-        ('Patna Kisan FPO','BR-FPO-2021-0042','Danapur, Patna, Bihar','Bihar','Patna','Rajesh Kumar','9876543210'),
-        ('Nalanda Agri Producer Co.','BR-FPO-2022-0118','Bihar Sharif, Nalanda, Bihar','Bihar','Nalanda','Sunita Devi','9876543211'),
-        ('Mandya Raitha Sangha','KA-FPO-2020-0067','Mandya Town, Mandya, Karnataka','Karnataka','Mandya','Venkatesh Gowda','9876543212'),
-        ('Dharwad Krishi Cooperative','KA-FPO-2023-0201','Hubli, Dharwad, Karnataka','Karnataka','Dharwad','Basavaraj Patil','9876543213'),
-        ('Muzaffarpur Fruit Growers','BR-FPO-2024-0305','Muzaffarpur, Bihar','Bihar','Muzaffarpur','Anand Sharma','9876543214')
+        ('Lucknow Farmer Producer Co.','UP-FPO-2021-0042','Malihabad, Lucknow, Uttar Pradesh','Uttar Pradesh','Lucknow','Rajesh Kumar Verma','9876543210'),
+        ('Varanasi Agri Producer Co.','UP-FPO-2022-0118','Sevapuri, Varanasi, Uttar Pradesh','Uttar Pradesh','Varanasi','Sunita Devi Patel','9876543211'),
+        ('Gorakhpur Krishi Producer Co.','UP-FPO-2020-0067','Sahjanwa, Gorakhpur, Uttar Pradesh','Uttar Pradesh','Gorakhpur','Venkatesh Pratap Singh','9876543212'),
+        ('Prayagraj Farmers Cooperative','UP-FPO-2023-0201','Phulpur, Prayagraj, Uttar Pradesh','Uttar Pradesh','Prayagraj','Basavaraj Shukla','9876543213'),
+        ('Agra Fruit & Mango Growers','UP-FPO-2024-0305','Fatehabad, Agra, Uttar Pradesh','Uttar Pradesh','Agra','Anand Sharma','9876543214')
       ON CONFLICT DO NOTHING
       RETURNING id, name
     `);
@@ -53,19 +64,19 @@ async function seed() {
     // ── FARMERS ─────────────────────────────────────────────────────────────
     console.log('  → Seeding Farmers...');
     const farmersData = [
-      { name:'Ram Prasad Yadav', phone:'9112345001', village:'Bihta', district:'Patna', state:'Bihar', address:'Ward 5, Bihta, Patna, Bihar', fpo:'Patna Kisan FPO', aadhaar_masked:'XXXX-XXXX-4521', completeness:92, lat: 25.56, lng: 84.86 },
-      { name:'Sita Kumari', phone:'9112345002', village:'Danapur', district:'Patna', state:'Bihar', address:'Near Market, Danapur, Patna', fpo:'Patna Kisan FPO', aadhaar_masked:null, completeness:68, lat: 25.63, lng: 85.04 },
-      { name:'Mukesh Singh', phone:'9112345003', village:'Rajgir', district:'Nalanda', state:'Bihar', address:'Rajgir, Nalanda', fpo:'Nalanda Agri Producer Co.', aadhaar_masked:'XXXX-XXXX-7832', completeness:85, lat: 25.02, lng: 85.42 },
-      { name:'Priya Devi', phone:'9112345004', village:'Hilsa', district:'Nalanda', state:'Bihar', address:'Hilsa, Nalanda', fpo:'Nalanda Agri Producer Co.', aadhaar_masked:null, completeness:55, lat: 25.31, lng: 85.28 },
-      { name:'Amit Kumar', phone:'9112345005', village:'Bihar Sharif', district:'Nalanda', state:'Bihar', address:'Bihar Sharif, Nalanda', fpo:'Nalanda Agri Producer Co.', aadhaar_masked:'XXXX-XXXX-1290', completeness:78, lat: 25.19, lng: 85.51 },
-      { name:'Suresh Manjhi', phone:'9112345006', village:'Bihta', district:'Patna', state:'Bihar', address:'Bihta, Patna', fpo:'Patna Kisan FPO', aadhaar_masked:null, completeness:38, lat: 25.55, lng: 84.85 },
-      { name:'Kavita Devi', phone:'9112345007', village:'Danapur', district:'Patna', state:'Bihar', address:'Danapur, Patna', fpo:'Patna Kisan FPO', aadhaar_masked:'XXXX-XXXX-5566', completeness:82, lat: 25.64, lng: 85.05 },
-      { name:'Mahendra Thakur', phone:'9112345008', village:'Muzaffarpur', district:'Muzaffarpur', state:'Bihar', address:'Muzaffarpur, Bihar', fpo:'Muzaffarpur Fruit Growers', aadhaar_masked:null, completeness:50, lat: 26.12, lng: 85.38 },
-      { name:'Anita Kumari', phone:'9112345009', village:'Hajipur', district:'Vaishali', state:'Bihar', address:'Hajipur, Vaishali, Bihar', fpo:null, aadhaar_masked:null, completeness:32, lat: 25.68, lng: 85.20 },
-      { name:'Deepak Mahato', phone:'9112345010', village:'Buxar', district:'Buxar', state:'Bihar', address:'Buxar, Bihar', fpo:null, aadhaar_masked:'XXXX-XXXX-7788', completeness:70, lat: 25.56, lng: 83.97 },
-      { name:'Manoj Yadav', phone:'9112345011', village:'Bihta', district:'Patna', state:'Bihar', address:'Bihta, Patna', fpo:'Patna Kisan FPO', aadhaar_masked:null, completeness:58, lat: 25.57, lng: 84.87 },
-      { name:'Rekha Devi', phone:'9112345012', village:'Rajgir', district:'Nalanda', state:'Bihar', address:'Rajgir, Nalanda', fpo:'Nalanda Agri Producer Co.', aadhaar_masked:'XXXX-XXXX-1122', completeness:75, lat: 25.01, lng: 85.43 },
-      { name:'Shanti Devi', phone:'9112345013', village:'Muzaffarpur', district:'Muzaffarpur', state:'Bihar', address:'Muzaffarpur, Bihar', fpo:'Muzaffarpur Fruit Growers', aadhaar_masked:null, completeness:28, lat: 26.13, lng: 85.39 },
+      { name:'Ram Prasad Yadav', phone:'9112345001', village:'Sarojini Nagar', district:'Lucknow', state:'Uttar Pradesh', address:'Ward 5, Sarojini Nagar, Lucknow, Uttar Pradesh', fpo:'Lucknow Farmer Producer Co.', aadhaar_masked:'XXXX-XXXX-4521', completeness:92, lat: 26.75, lng: 80.88 },
+      { name:'Sita Kumari', phone:'9112345002', village:'Malihabad', district:'Lucknow', state:'Uttar Pradesh', address:'Near Market, Malihabad, Lucknow', fpo:'Lucknow Farmer Producer Co.', aadhaar_masked:null, completeness:68, lat: 26.92, lng: 80.71 },
+      { name:'Mukesh Singh', phone:'9112345003', village:'Sevapuri', district:'Varanasi', state:'Uttar Pradesh', address:'Sevapuri, Varanasi', fpo:'Varanasi Agri Producer Co.', aadhaar_masked:'XXXX-XXXX-7832', completeness:85, lat: 25.33, lng: 82.80 },
+      { name:'Priya Devi', phone:'9112345004', village:'Pindra', district:'Varanasi', state:'Uttar Pradesh', address:'Pindra, Varanasi', fpo:'Varanasi Agri Producer Co.', aadhaar_masked:null, completeness:55, lat: 25.48, lng: 82.84 },
+      { name:'Amit Kumar', phone:'9112345005', village:'Harahua', district:'Varanasi', state:'Uttar Pradesh', address:'Harahua, Varanasi', fpo:'Varanasi Agri Producer Co.', aadhaar_masked:'XXXX-XXXX-1290', completeness:78, lat: 25.38, lng: 82.95 },
+      { name:'Suresh Manjhi', phone:'9112345006', village:'Mohanlalganj', district:'Lucknow', state:'Uttar Pradesh', address:'Mohanlalganj, Lucknow', fpo:'Lucknow Farmer Producer Co.', aadhaar_masked:null, completeness:38, lat: 26.68, lng: 80.97 },
+      { name:'Kavita Devi', phone:'9112345007', village:'Bakshi Ka Talab', district:'Lucknow', state:'Uttar Pradesh', address:'Bakshi Ka Talab, Lucknow', fpo:'Lucknow Farmer Producer Co.', aadhaar_masked:'XXXX-XXXX-5566', completeness:82, lat: 27.02, lng: 80.92 },
+      { name:'Mahendra Thakur', phone:'9112345008', village:'Sahjanwa', district:'Gorakhpur', state:'Uttar Pradesh', address:'Sahjanwa, Gorakhpur', fpo:'Gorakhpur Krishi Producer Co.', aadhaar_masked:null, completeness:50, lat: 26.76, lng: 83.18 },
+      { name:'Anita Kumari', phone:'9112345009', village:'Bansgaon', district:'Gorakhpur', state:'Uttar Pradesh', address:'Bansgaon, Gorakhpur, Uttar Pradesh', fpo:null, aadhaar_masked:null, completeness:32, lat: 26.56, lng: 83.35 },
+      { name:'Deepak Mahato', phone:'9112345010', village:'Phulpur', district:'Prayagraj', state:'Uttar Pradesh', address:'Phulpur, Prayagraj', fpo:null, aadhaar_masked:'XXXX-XXXX-7788', completeness:70, lat: 25.55, lng: 82.07 },
+      { name:'Manoj Yadav', phone:'9112345011', village:'Karchhana', district:'Prayagraj', state:'Uttar Pradesh', address:'Karchhana, Prayagraj', fpo:'Prayagraj Farmers Cooperative', aadhaar_masked:null, completeness:58, lat: 25.35, lng: 81.93 },
+      { name:'Rekha Devi', phone:'9112345012', village:'Fatehabad', district:'Agra', state:'Uttar Pradesh', address:'Fatehabad, Agra', fpo:'Agra Fruit & Mango Growers', aadhaar_masked:'XXXX-XXXX-1122', completeness:75, lat: 27.10, lng: 78.31 },
+      { name:'Shanti Devi', phone:'9112345013', village:'Mawana', district:'Meerut', state:'Uttar Pradesh', address:'Mawana, Meerut', fpo:null, aadhaar_masked:null, completeness:28, lat: 29.10, lng: 77.92 },
     ];
 
     const farmerMap = {}; // name -> id
@@ -73,7 +84,7 @@ async function seed() {
       const res = await client.query(`
         INSERT INTO farmers (name, phone_number, village, district, state, address, profile_completeness, latitude, longitude)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-        ON CONFLICT (phone_number) DO UPDATE SET name=EXCLUDED.name, latitude=EXCLUDED.latitude, longitude=EXCLUDED.longitude
+        ON CONFLICT (phone_number) DO UPDATE SET name=EXCLUDED.name, village=EXCLUDED.village, district=EXCLUDED.district, state=EXCLUDED.state, latitude=EXCLUDED.latitude, longitude=EXCLUDED.longitude
         RETURNING id
       `, [f.name, f.phone, f.village, f.district, f.state, f.address, f.completeness, f.lat, f.lng]);
       farmerMap[f.name] = res.rows[0].id;
@@ -101,19 +112,19 @@ async function seed() {
     // ── USERS ───────────────────────────────────────────────────────────────
     console.log('  → Seeding Users...');
     const usersData = [
-      { username:'admin', role:'system_admin', name:'System Admin', email:'admin@agriconnect.in', initials:'SA', color:'#1565C0', fpo:null, farmer:null },
-      { username:'fpo_admin', role:'fpo_admin', name:'Rajesh Kumar', email:'rajesh@patnakisanfpo.in', initials:'RK', color:'#2E7D32', fpo:'Patna Kisan FPO', farmer:null },
-      { username:'agent', role:'field_agent', name:'Sundar Lal', email:'sundar@agriconnect.in', initials:'SL', color:'#6A1B9A', fpo:null, farmer:null },
+      { username:'admin', role:'system_admin', name:'System Admin', email:'admin@terrapulse.in', initials:'SA', color:'#1565C0', fpo:null, farmer:null },
+      { username:'fpo_admin', role:'fpo_admin', name:'Rajesh Kumar Verma', email:'rajesh@lucknowkisanfpo.in', initials:'RK', color:'#2E7D32', fpo:'Lucknow Farmer Producer Co.', farmer:null },
+      { username:'agent', role:'field_agent', name:'Sundar Lal', email:'sundar@terrapulse.in', initials:'SL', color:'#6A1B9A', fpo:null, farmer:null },
       { username:'dalal', role:'aadhatiya', name:'Mohan Das', email:'mohan@market.in', initials:'MD', color:'#E65100', fpo:null, farmer:null },
-      { username:'rnd', role:'agronomist', name:'Dr. Priya Iyer', email:'priya.iyer@agriconnect.in', initials:'PI', color:'#00695C', fpo:null, farmer:null },
-      { username:'farmer', role:'farmer', name:'Ram Prasad Yadav', email:null, initials:'RP', color:'#558B2F', fpo:'Patna Kisan FPO', farmer:'Ram Prasad Yadav' },
+      { username:'rnd', role:'agronomist', name:'Dr. Priya Iyer', email:'priya.iyer@terrapulse.in', initials:'PI', color:'#00695C', fpo:null, farmer:null },
+      { username:'farmer', role:'farmer', name:'Ram Prasad Yadav', email:null, initials:'RP', color:'#558B2F', fpo:'Lucknow Farmer Producer Co.', farmer:'Ram Prasad Yadav' },
     ];
     const userMap = {};
     for (const u of usersData) {
       const res = await client.query(`
         INSERT INTO users (username, password_hash, role, name, email, initials, color, fpo_id, farmer_id)
         VALUES ($1, 'hashed_placeholder', $2, $3, $4, $5, $6, $7, $8)
-        ON CONFLICT (username) DO UPDATE SET name=EXCLUDED.name
+        ON CONFLICT (username) DO UPDATE SET name=EXCLUDED.name, fpo_id=EXCLUDED.fpo_id, farmer_id=EXCLUDED.farmer_id
         RETURNING id
       `, [u.username, u.role, u.name, u.email, u.initials, u.color,
           u.fpo ? fpoMap[u.fpo] : null,
@@ -132,7 +143,7 @@ async function seed() {
       { name:'Mustard', scientific_name:'Brassica juncea', variety:'Pusa Bold', crop_family:'Brassicaceae' },
       { name:'Lentil (Masoor)', scientific_name:'Lens culinaris', variety:'HUL 57', crop_family:'Fabaceae' },
       { name:'Potato', scientific_name:'Solanum tuberosum', variety:'Kufri Jyoti', crop_family:'Solanaceae' },
-      { name:'Ragi (Finger Millet)', scientific_name:'Eleusine coracana', variety:'MR 1', crop_family:'Poaceae' },
+      { name:'Mango (Dasheri)', scientific_name:'Mangifera indica', variety:'Dasheri', crop_family:'Anacardiaceae' },
     ];
     const cropMap = {};
     for (const c of cropsData) {
@@ -183,7 +194,7 @@ async function seed() {
       { farmer:'Ram Prasad Yadav', crop:'Paddy (Rice)', season:'Kharif_2026', area:3.5, sowing:'2026-06-20', status:'sown' },
       { farmer:'Sita Kumari', crop:'Maize', season:'Kharif_2026', area:2.0, sowing:'2026-06-22', status:'sown' },
       { farmer:'Mukesh Singh', crop:'Paddy (Rice)', season:'Kharif_2026', area:4.0, sowing:'2026-06-18', status:'sown' },
-      { farmer:'Sita Kumari', crop:'Ragi (Finger Millet)', season:'Kharif_2026', area:2.5, sowing:'2026-06-25', status:'sown' },
+      { farmer:'Sita Kumari', crop:'Mango (Dasheri)', season:'Kharif_2026', area:2.5, sowing:'2026-06-25', status:'sown' },
       { farmer:'Priya Devi', crop:'Sugarcane', season:'Kharif_2026', area:5.0, sowing:'2026-06-15', status:'sown' },
       { farmer:'Amit Kumar', crop:'Paddy (Rice)', season:'Kharif_2026', area:3.0, sowing:'2026-06-28', status:'planned' },
       { farmer:'Suresh Manjhi', crop:'Maize', season:'Kharif_2026', area:1.5, sowing:'2026-06-30', status:'planned' },
@@ -193,7 +204,7 @@ async function seed() {
       { farmer:'Sita Kumari', crop:'Wheat', season:'Rabi_2025', area:2.5, sowing:'2025-11-05', status:'harvested' },
       { farmer:'Ram Prasad Yadav', crop:'Paddy (Rice)', season:'Kharif_2025', area:3.0, sowing:'2025-06-20', status:'harvested' },
       { farmer:'Sita Kumari', crop:'Paddy (Rice)', season:'Kharif_2025', area:2.0, sowing:'2025-06-22', status:'harvested' },
-      { farmer:'Sita Kumari', crop:'Ragi (Finger Millet)', season:'Kharif_2025', area:2.5, sowing:'2025-06-25', status:'harvested' },
+      { farmer:'Sita Kumari', crop:'Mango (Dasheri)', season:'Kharif_2025', area:2.5, sowing:'2025-06-25', status:'harvested' },
       { farmer:'Mukesh Singh', crop:'Paddy (Rice)', season:'Kharif_2025', area:3.0, sowing:'2025-06-18', status:'harvested' },
       { farmer:'Ram Prasad Yadav', crop:'Wheat', season:'Rabi_2024', area:3.0, sowing:'2024-11-12', status:'harvested' },
       { farmer:'Mukesh Singh', crop:'Potato', season:'Rabi_2024', area:1.0, sowing:'2024-11-18', status:'harvested' },
@@ -211,16 +222,16 @@ async function seed() {
     // ── PRODUCE RECORDS ─────────────────────────────────────────────────────
     console.log('  → Seeding Produce Records...');
     const produceData = [
-      { farmer:'Ram Prasad Yadav', fpo:'Patna Kisan FPO', crop:'Wheat', season:'Rabi_2025', qty:42, grade:'A', harvested:'2026-03-15', available:'2026-03-20', source:'farmer', village:'Bihta' },
-      { farmer:'Mukesh Singh', fpo:'Nalanda Agri Producer Co.', crop:'Mustard', season:'Rabi_2025', qty:18, grade:'B', harvested:'2026-03-10', available:'2026-03-15', source:'fpo_bulk', village:'Rajgir' },
-      { farmer:'Amit Kumar', fpo:'Nalanda Agri Producer Co.', crop:'Lentil (Masoor)', season:'Rabi_2025', qty:8, grade:'A', harvested:'2026-03-20', available:'2026-03-25', source:'fpo_bulk', village:'Bihar Sharif' },
-      { farmer:'Sita Kumari', fpo:'Mandya Raitha Sangha', crop:'Wheat', season:'Rabi_2025', qty:35, grade:'A', harvested:'2026-03-12', available:'2026-03-18', source:'farmer', village:'Maddur' },
-      { farmer:'Ram Prasad Yadav', fpo:'Patna Kisan FPO', crop:'Paddy (Rice)', season:'Kharif_2025', qty:55, grade:'A', harvested:'2025-11-10', available:'2025-11-15', source:'farmer', village:'Bihta' },
-      { farmer:'Sita Kumari', fpo:'Patna Kisan FPO', crop:'Paddy (Rice)', season:'Kharif_2025', qty:30, grade:'B', harvested:'2025-11-12', available:'2025-11-18', source:'fpo_bulk', village:'Danapur' },
-      { farmer:'Sita Kumari', fpo:'Mandya Raitha Sangha', crop:'Ragi (Finger Millet)', season:'Kharif_2025', qty:22, grade:'A', harvested:'2025-11-08', available:'2025-11-14', source:'farmer', village:'Maddur' },
-      { farmer:'Mukesh Singh', fpo:'Mandya Raitha Sangha', crop:'Paddy (Rice)', season:'Kharif_2025', qty:40, grade:'A', harvested:'2025-11-15', available:'2025-11-20', source:'farmer', village:'KR Pet' },
-      { farmer:'Kavita Devi', fpo:'Patna Kisan FPO', crop:'Wheat', season:'Rabi_2025', qty:28, grade:'B', harvested:'2026-03-22', available:'2026-03-28', source:'farmer', village:'Danapur' },
-      { farmer:'Deepak Mahato', fpo:null, crop:'Wheat', season:'Rabi_2025', qty:15, grade:'C', harvested:'2026-03-25', available:'2026-04-01', source:'farmer', village:'Buxar' },
+      { farmer:'Ram Prasad Yadav', fpo:'Lucknow Farmer Producer Co.', crop:'Wheat', season:'Rabi_2025', qty:42, grade:'A', harvested:'2026-03-15', available:'2026-03-20', source:'farmer', village:'Sarojini Nagar' },
+      { farmer:'Mukesh Singh', fpo:'Varanasi Agri Producer Co.', crop:'Mustard', season:'Rabi_2025', qty:18, grade:'B', harvested:'2026-03-10', available:'2026-03-15', source:'fpo_bulk', village:'Sevapuri' },
+      { farmer:'Amit Kumar', fpo:'Varanasi Agri Producer Co.', crop:'Lentil (Masoor)', season:'Rabi_2025', qty:8, grade:'A', harvested:'2026-03-20', available:'2026-03-25', source:'fpo_bulk', village:'Harahua' },
+      { farmer:'Sita Kumari', fpo:'Lucknow Farmer Producer Co.', crop:'Wheat', season:'Rabi_2025', qty:35, grade:'A', harvested:'2026-03-12', available:'2026-03-18', source:'farmer', village:'Malihabad' },
+      { farmer:'Ram Prasad Yadav', fpo:'Lucknow Farmer Producer Co.', crop:'Paddy (Rice)', season:'Kharif_2025', qty:55, grade:'A', harvested:'2025-11-10', available:'2025-11-15', source:'farmer', village:'Sarojini Nagar' },
+      { farmer:'Sita Kumari', fpo:'Lucknow Farmer Producer Co.', crop:'Paddy (Rice)', season:'Kharif_2025', qty:30, grade:'B', harvested:'2025-11-12', available:'2025-11-18', source:'fpo_bulk', village:'Malihabad' },
+      { farmer:'Sita Kumari', fpo:'Lucknow Farmer Producer Co.', crop:'Mango (Dasheri)', season:'Kharif_2025', qty:22, grade:'A', harvested:'2025-06-15', available:'2025-06-20', source:'farmer', village:'Malihabad' },
+      { farmer:'Mukesh Singh', fpo:'Varanasi Agri Producer Co.', crop:'Paddy (Rice)', season:'Kharif_2025', qty:40, grade:'A', harvested:'2025-11-15', available:'2025-11-20', source:'farmer', village:'Sevapuri' },
+      { farmer:'Kavita Devi', fpo:'Lucknow Farmer Producer Co.', crop:'Wheat', season:'Rabi_2025', qty:28, grade:'B', harvested:'2026-03-22', available:'2026-03-28', source:'farmer', village:'Bakshi Ka Talab' },
+      { farmer:'Deepak Mahato', fpo:null, crop:'Wheat', season:'Rabi_2025', qty:15, grade:'C', harvested:'2026-03-25', available:'2026-04-01', source:'farmer', village:'Phulpur' },
     ];
     for (const p of produceData) {
       await client.query(`
@@ -240,9 +251,9 @@ async function seed() {
     await client.query(`
       INSERT INTO agro_waste_records (farmer_id, waste_type, quantity, unit, available_from, available_to, village)
       VALUES
-        ($1,'Paddy Straw',20,'quintal','2025-11-20','2025-12-31','Bihta'),
-        ($2,'Mustard Stalk',10,'quintal','2026-03-25','2026-04-30','Rajgir'),
-        ($3,'Sugarcane Trash',45,'ton','2025-12-15','2026-02-28','Maddur')
+        ($1,'Paddy Straw',20,'quintal','2025-11-20','2025-12-31','Sarojini Nagar'),
+        ($2,'Mustard Stalk',10,'quintal','2026-03-25','2026-04-30','Sevapuri'),
+        ($3,'Sugarcane Trash',45,'ton','2025-12-15','2026-02-28','Malihabad')
       ON CONFLICT DO NOTHING
     `, [farmerMap['Ram Prasad Yadav'], farmerMap['Mukesh Singh'], farmerMap['Sita Kumari']]);
     console.log('     3 agro waste records done');
@@ -252,11 +263,11 @@ async function seed() {
     await client.query(`
       INSERT INTO pest_disease_advisories (crop_id, title, symptoms, remedy, severity, region_tags, active_window_start, active_window_end)
       VALUES
-        ($1,'Stem Borer Outbreak Warning','Dead hearts in young plants, whiteheads at reproductive stage.','Apply Cartap Hydrochloride 4G @ 10 kg/acre. Maintain proper water level.','High','["Bihar","Patna"]','2026-06-01','2026-08-15'),
-        ($2,'Blast Disease Alert','Spindle-shaped spots with grey centers on leaves.','Spray Tricyclazole 75 WP @ 120g/acre mixed in 200L water.','Medium','["Karnataka","Mandya"]','2026-06-15','2026-07-30'),
-        ($3,'Fall Armyworm Infestation','Large irregular holes on leaves, presence of sawdust-like frass.','Whorl application of Emamectin benzoate 5 SG @ 80g/acre.','High','["Bihar","Nalanda","Karnataka","Dharwad"]','2026-05-15','2026-08-01')
+        ($1,'Stem Borer Outbreak Warning','Dead hearts in young plants, whiteheads at reproductive stage.','Apply Cartap Hydrochloride 4G @ 10 kg/acre. Maintain proper water level.','High','["Uttar Pradesh","Lucknow"]','2026-06-01','2026-08-15'),
+        ($2,'Potato Late Blight Alert','Water-soaked dark lesions on leaf tips and margins with whitish fungus growth underneath.','Spray Mancozeb 75 WP @ 600g/acre or Cymoxanil + Mancozeb @ 600g/acre in 200L water.','High','["Uttar Pradesh","Agra"]','2026-11-15','2026-02-15'),
+        ($3,'Fall Armyworm Infestation','Large irregular holes on leaves, presence of sawdust-like frass.','Whorl application of Emamectin benzoate 5 SG @ 80g/acre.','High','["Uttar Pradesh","Varanasi","Uttar Pradesh","Prayagraj"]','2026-05-15','2026-08-01')
       ON CONFLICT DO NOTHING
-    `, [cropMap['Paddy (Rice)'], cropMap['Ragi (Finger Millet)'], cropMap['Maize']]);
+    `, [cropMap['Paddy (Rice)'], cropMap['Potato'], cropMap['Maize']]);
     console.log('     3 advisories done');
 
     // ── EDUCATION CONTENT ───────────────────────────────────────────────────
@@ -264,11 +275,11 @@ async function seed() {
     await client.query(`
       INSERT INTO education_content (crop_id, title, content_type, author, duration, description, views)
       VALUES
-        ($1,'System of Rice Intensification (SRI)','video','ICAR Extension','5:30','Learn how to maximize paddy yields using less water and fewer seeds.',1250),
-        ($2,'Integrated Pest Management for Ragi','article','UAS Dharwad',null,'Comprehensive guide to identifying and treating common pests in Ragi without excessive chemical use.',890),
-        ($3,'Optimal Sowing Depth for Maize','video','AgriConnect AI','3:15','AI-generated tutorial on maximizing germination rates for Kharif maize.',420)
+        ($1,'System of Rice Intensification (SRI) in UP','video','IISR Lucknow Extension','5:30','Learn how to maximize paddy yields in Gangetic plains using less water and fewer seeds.',1450),
+        ($2,'Integrated Pest & Blight Management for Potato','article','ICAR-CPRI Regional Station',null,'Comprehensive guide to identifying and treating Late Blight in UP potato belt.',1120),
+        ($3,'Optimal Sowing Depth for Kharif Maize','video','TerraPulse AI','3:15','AI-generated tutorial on maximizing germination rates for Kharif maize.',530)
       ON CONFLICT DO NOTHING
-    `, [cropMap['Paddy (Rice)'], cropMap['Ragi (Finger Millet)'], cropMap['Maize']]);
+    `, [cropMap['Paddy (Rice)'], cropMap['Potato'], cropMap['Maize']]);
     console.log('     3 education items done');
 
     // ── GOVT SCHEMES ────────────────────────────────────────────────────────
@@ -277,8 +288,8 @@ async function seed() {
       INSERT INTO govt_schemes (name, provider, amount, description, region_tags)
       VALUES
         ('PM-KISAN Samman Nidhi','Central Govt','₹6,000/year','Direct income support for farmer families with cultivable land.','["All"]'),
-        ('Bihar Krishi Yantra Subsidy','State Govt (Bihar)','Up to 50% subsidy','Financial assistance for purchasing agricultural equipment.','["Bihar"]'),
-        ('Raitha Siri Scheme','State Govt (Karnataka)','₹10,000/hectare','Encouraging farmers to grow minor millets to promote dryland farming.','["Karnataka"]'),
+        ('UP Pandit Deendayal Upadhyay Kisan Samridhi Yojana','State Govt (Uttar Pradesh)','Up to 50% subsidy','Land reclamation and agricultural productivity enhancement scheme in UP.','["Uttar Pradesh"]'),
+        ('UP Solar Pump Subsidy Scheme (PM-KUSUM)','State Govt (Uttar Pradesh)','Up to 60% subsidy','Solar pump set installation for irrigation support across UP districts.','["Uttar Pradesh"]'),
         ('Pradhan Mantri Fasal Bima Yojana (PMFBY)','Central Govt','Crop Insurance','Comprehensive crop insurance coverage against non-preventable natural risks.','["All"]')
       ON CONFLICT DO NOTHING
     `);
@@ -289,9 +300,9 @@ async function seed() {
     await client.query(`
       INSERT INTO storage_locations (name, type, capacity_tons, current_utilization, location_desc, distance_km, contact_person, contact_phone, commodities_supported)
       VALUES
-        ('Patna Central Cold Storage','cold_storage',5000,3200,'Danapur, Patna',12,'Amit Verma','9988776655','["Potato","Vegetables","Fruits"]'),
-        ('Nalanda Krishi Warehouse','warehouse',10000,8500,'Bihar Sharif, Nalanda',25,'Rajiv Singh','9988776656','["Paddy","Wheat","Maize"]'),
-        ('Mandya Agro Silos','silo',15000,6000,'Mandya Town',8,'Srinivas Gowda','9988776657','["Ragi","Paddy"]')
+        ('Lucknow Central Cold Storage','cold_storage',5000,3200,'Malihabad, Lucknow',12,'Amit Verma','9988776655','["Potato","Mango","Vegetables"]'),
+        ('Varanasi Krishi Warehouse','warehouse',10000,8500,'Sevapuri, Varanasi',25,'Rajiv Singh','9988776656','["Paddy","Wheat","Maize"]'),
+        ('Gorakhpur Agri Silos','silo',15000,6000,'Sahjanwa, Gorakhpur',8,'Srinivas Singh','9988776657','["Paddy","Wheat"]')
       ON CONFLICT DO NOTHING
     `);
     console.log('     3 storage locations done');
@@ -301,9 +312,9 @@ async function seed() {
     await client.query(`
       INSERT INTO soil_test_labs (name, location_desc, distance_km, services_offered, contact_person, contact_phone, govt_or_private)
       VALUES
-        ('Govt. Soil Testing Center, Patna','Patna City',15,'["Macronutrients","Micronutrients","pH","EC"]','Dr. Sharma','1800123456','Govt'),
-        ('AgriCare Labs','Hubli, Dharwad',22,'["Complete Soil Health","Water Testing"]','Ramesh Patil','9876123450','Private'),
-        ('KVK Mandya Soil Lab','VC Farm, Mandya',5,'["Basic Soil Testing","Fertilizer Recommendation"]','Extension Officer','9876123451','Govt')
+        ('Govt. Soil Testing Center, Lucknow','Sarojini Nagar, Lucknow',15,'["Macronutrients","Micronutrients","pH","EC"]','Dr. Sharma','1800123456','Govt'),
+        ('AgriCare Labs, Varanasi','Harahua, Varanasi',22,'["Complete Soil Health","Water Testing"]','Ramesh Patel','9876123450','Private'),
+        ('KVK Gorakhpur Soil Lab','Belipar, Gorakhpur',5,'["Basic Soil Testing","Fertilizer Recommendation"]','Extension Officer','9876123451','Govt')
       ON CONFLICT DO NOTHING
     `);
     console.log('     3 soil labs done');
@@ -313,9 +324,9 @@ async function seed() {
     await client.query(`
       INSERT INTO equipment_providers (name, equipment_types, location_desc, distance_km, pricing_notes, contact_person, contact_phone)
       VALUES
-        ('Kisan Tractors & Implements','["Tractor","Rotavator","Seed Drill"]','Bihta, Patna',4,'Hourly rental available','Suresh Kumar','9123456780'),
-        ('GreenFarm Drone Services','["Spraying Drone"]','Bihar Sharif, Nalanda',18,'₹500 per acre','Vikash','9123456781'),
-        ('Mandya Harvesters Coop','["Combine Harvester","Thresher"]','Maddur, Mandya',10,'Booking 1 week in advance required','Manjappa','9123456782')
+        ('Kisan Tractors & Implements','["Tractor","Rotavator","Seed Drill"]','Sarojini Nagar, Lucknow',4,'Hourly rental available','Suresh Kumar','9123456780'),
+        ('GreenFarm Drone Services','["Spraying Drone"]','Sevapuri, Varanasi',18,'₹500 per acre','Vikash','9123456781'),
+        ('Gorakhpur Harvesters Coop','["Combine Harvester","Thresher"]','Sahjanwa, Gorakhpur',10,'Booking 1 week in advance required','Manjappa Singh','9123456782')
       ON CONFLICT DO NOTHING
     `);
     console.log('     3 equipment providers done');
@@ -325,31 +336,31 @@ async function seed() {
     await client.query(`
       INSERT INTO broadcast_messages (body, channel, filter_criteria, sent_by, sent_at, recipient_count, status)
       VALUES
-        ('Kharif 2026 sowing advisory: Ensure seed treatment before sowing paddy.','sms','{"state":"Bihar","crop_id":1}',$1,'2026-06-18 09:00:00',245,'delivered'),
-        ('Heavy rainfall expected in Patna district over the next 3 days.','sms','{"district":"Patna"}',$1,'2026-07-01 14:30:00',89,'delivered'),
-        ('Ragi growers in Mandya: Pest alert — stem borer activity reported.','in_app','{"district":"Mandya"}',$1,'2026-06-28 11:00:00',34,'delivered'),
-        ('FPO bulk produce upload for Rabi 2025 is complete.','in_app','{"fpo":"Nalanda"}',$1,'2026-04-05 10:00:00',18,'delivered'),
-        ('New government scheme: PM-KISAN installment due.','sms','{"state":"Bihar"}',$1,'2026-05-15 08:00:00',312,'delivered')
+        ('Kharif 2026 sowing advisory: Ensure seed treatment before sowing paddy in UP.','sms','{"state":"Uttar Pradesh","crop_id":1}',$1,'2026-06-18 09:00:00',245,'delivered'),
+        ('Heavy rainfall expected in Lucknow district over the next 3 days.','sms','{"district":"Lucknow"}',$1,'2026-07-01 14:30:00',89,'delivered'),
+        ('Potato growers in Agra: Pest alert — Late Blight activity reported.','in_app','{"district":"Agra"}',$1,'2026-06-28 11:00:00',34,'delivered'),
+        ('FPO bulk produce upload for Rabi 2025 is complete.','in_app','{"fpo":"Varanasi"}',$1,'2026-04-05 10:00:00',18,'delivered'),
+        ('New government scheme: PM-KISAN installment due.','sms','{"state":"Uttar Pradesh"}',$1,'2026-05-15 08:00:00',312,'delivered')
       ON CONFLICT DO NOTHING
     `, [userMap['admin']]);
     console.log('     5 broadcast messages done');
 
     // ── SUPPORT TICKETS ─────────────────────────────────────────────────────
     console.log('  → Seeding Support Tickets...');
-    const t1 = await client.query(`
+    await client.query(`
       INSERT INTO support_tickets (asked_by_user_id, question, category, status, created_at)
-      VALUES ($1,'today is it raining?','weather','Open','2026-04-29 10:07:00')
-      ON CONFLICT DO NOTHING RETURNING id
+      VALUES ($1,'today is it raining in Lucknow?','weather','Open','2026-04-29 10:07:00')
+      ON CONFLICT DO NOTHING
     `, [userMap['farmer']]);
-    const t2 = await client.query(`
+    await client.query(`
       INSERT INTO support_tickets (asked_by_user_id, question, category, status, created_at)
-      VALUES ($1,'when to irrigate','irrigation','Open','2026-04-28 04:45:00')
-      ON CONFLICT DO NOTHING RETURNING id
+      VALUES ($1,'when to irrigate paddy at tillering stage','irrigation','Open','2026-04-28 04:45:00')
+      ON CONFLICT DO NOTHING
     `, [userMap['farmer']]);
-    const t3 = await client.query(`
+    await client.query(`
       INSERT INTO support_tickets (asked_by_user_id, question, category, status, created_at)
-      VALUES ($1,'suggest ideal time to spray','Pest Spray','Open','2026-04-28 09:15:00')
-      ON CONFLICT DO NOTHING RETURNING id
+      VALUES ($1,'suggest ideal time to spray for stem borer','Pest Spray','Open','2026-04-28 09:15:00')
+      ON CONFLICT DO NOTHING
     `, [userMap['farmer']]);
     console.log('     3 support tickets done');
 
@@ -358,11 +369,11 @@ async function seed() {
     await client.query(`
       INSERT INTO crop_pop_content (crop_id, pop_name, headers, rows, uploaded_by, file_name, language)
       VALUES
-        ($1, 'Kharif Paddy Standard Package of Practices',
+        ($1, 'Kharif Paddy Standard Package of Practices (UP)',
          '["Stage","Duration","Recommendation"]',
          '[{"Stage":"Sowing","Duration":"0-5 Days","Recommendation":"Prepare soil with organic manure. Apply seed treatment of Carbendazim."},{"Stage":"Tillering","Duration":"25-30 Days","Recommendation":"Apply 30kg Nitrogen fertilizer per acre. Maintain shallow water level (2-3 cm)."},{"Stage":"Panicle Initiation","Duration":"60-65 Days","Recommendation":"Apply second dose of Nitrogen and Potassium. Check for leaf folder pest."},{"Stage":"Flowering","Duration":"85-90 Days","Recommendation":"Keep fields flooded. Avoid any chemical sprays during active flowering."},{"Stage":"Harvesting","Duration":"110-120 Days","Recommendation":"Drain fields 10 days before harvest. Harvest when 80-85% grains turn golden."}]',
          $2, 'paddy_kharif_pop.csv', 'en'),
-        ($3, 'Rabi Wheat High Yielding SOP',
+        ($3, 'Rabi Wheat High Yielding SOP (UP)',
          '["Stage","Duration","Recommendation"]',
          '[{"Stage":"Field Preparation","Duration":"Before Sowing","Recommendation":"Plough 2-3 times. Apply 4 tons of Farm Yard Manure (FYM) per acre."},{"Stage":"Sowing","Duration":"Day 0","Recommendation":"Use seed rate of 40kg/acre. Maintain row-to-row spacing of 22.5 cm."},{"Stage":"Crown Root Initiation","Duration":"20-25 Days","Recommendation":"First irrigation is critical. Apply first dose of Nitrogen (Urea)."},{"Stage":"Tillering to Jointing","Duration":"40-45 Days","Recommendation":"Second irrigation. Spray weedicide if broadleaf weeds appear."},{"Stage":"Milking Stage","Duration":"80-85 Days","Recommendation":"Fourth irrigation. Protect crop from hot westerly winds."}]',
          $2, 'wheat_rabi_pop.csv', 'en')
@@ -375,9 +386,9 @@ async function seed() {
     await client.query(`
       INSERT INTO land_records (farmer_id, survey_number, hissa_number, village, hobli, taluk, district, owner_name, father_name, total_extent, kharab_land, net_extent, soil_type, water_source, joint_owners, source_system, last_updated)
       VALUES
-        ($1,'42/1','A','Koppa','Koppa','Maddur','Mandya','Ramesh Kumar','Govinda','2 Acres 10 Guntas','0 Acres 2 Guntas','2 Acres 8 Guntas','Red Soil','Borewell','None','Bhoomi','2026-05-12'),
-        ($1,'45/3','*','Koppa','Koppa','Maddur','Mandya','Ramesh Kumar','Govinda','1 Acre 5 Guntas','0 Acres 0 Guntas','1 Acre 5 Guntas','Red Soil','Canal','Suresh Kumar','Bhoomi','2026-05-12'),
-        ($2,'112/A','2','Alal','Alal','Patna','Patna','Sita Devi','Ram Singh','3 Acres 0 Guntas','0 Acres 5 Guntas','2 Acres 35 Guntas','Alluvial','Tube Well','None','Bhulekh','2026-01-20')
+        ($1,'42/1','A','Sarojini Nagar','Sarojini Nagar','Sarojini Nagar','Lucknow','Ram Prasad Yadav','Govinda Yadav','2 Acres 10 Guntas','0 Acres 2 Guntas','2 Acres 8 Guntas','Alluvial Soil','Borewell','None','Bhulekh UP','2026-05-12'),
+        ($1,'45/3','*','Sarojini Nagar','Sarojini Nagar','Sarojini Nagar','Lucknow','Ram Prasad Yadav','Govinda Yadav','1 Acre 5 Guntas','0 Acres 0 Guntas','1 Acre 5 Guntas','Alluvial Soil','Canal','Suresh Yadav','Bhulekh UP','2026-05-12'),
+        ($2,'112/A','2','Sevapuri','Sevapuri','Sevapuri','Varanasi','Sita Devi','Ram Singh','3 Acres 0 Guntas','0 Acres 5 Guntas','2 Acres 35 Guntas','Alluvial Soil','Tube Well','None','Bhulekh UP','2026-01-20')
       ON CONFLICT DO NOTHING
     `, [farmerMap['Ram Prasad Yadav'], farmerMap['Sita Kumari']]);
     console.log('     3 land records done');
@@ -388,13 +399,13 @@ async function seed() {
       INSERT INTO ai_recommendations (farmer_id, crop_id, recommendation_type, fertilizer_recommendation, climate_risk_assessment, growth_stage)
       VALUES
         ($1,$2,'fertilizer','{"crop":"Paddy","recommended":"Urea: 35kg/acre, DAP: 20kg/acre, MOP: 15kg/acre","stage":"Tillering","logic":"Based on last soil test and current growth stage (30 DAS)."}','{"heat_stress_risk":"Low","drought_risk":"Medium","prediction":"Normal rainfall expected over the next 14 days. No immediate irrigation stress."}','Tillering'),
-        ($3,$4,'fertilizer','{"crop":"Ragi","recommended":"Urea: 20kg/acre, SSP: 40kg/acre","stage":"Vegetative","logic":"Standard recommendation for rainfed Ragi."}','{"heat_stress_risk":"High","drought_risk":"High","prediction":"Extended dry spell predicted. Consider life-saving irrigation if available."}','Vegetative')
+        ($3,$4,'fertilizer','{"crop":"Mango","recommended":"Urea: 20kg/tree, SSP: 40kg/tree","stage":"Vegetative","logic":"Standard recommendation for Lucknow mango belt."}','{"heat_stress_risk":"High","drought_risk":"High","prediction":"Extended dry spell predicted. Consider drip irrigation if available."}','Vegetative')
       ON CONFLICT DO NOTHING
-    `, [farmerMap['Ram Prasad Yadav'], cropMap['Paddy (Rice)'], farmerMap['Sita Kumari'], cropMap['Ragi (Finger Millet)']]);
+    `, [farmerMap['Ram Prasad Yadav'], cropMap['Paddy (Rice)'], farmerMap['Sita Kumari'], cropMap['Mango (Dasheri)']]);
     console.log('     2 AI recommendations done');
 
     await client.query('COMMIT');
-    console.log('\n✅ Seed complete!');
+    console.log('\n✅ Uttar Pradesh Seed complete!');
     console.log('   Run `npm run dev` and open http://localhost:3000');
 
   } catch (err) {

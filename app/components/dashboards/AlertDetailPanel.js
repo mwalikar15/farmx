@@ -149,7 +149,7 @@ function AlertCard({ alert, index }) {
 // ─── Zone Card ────────────────────────────────────────────────────────────────
 function ZoneCard({ geo, agroZone, zone }) {
   if (!geo && !zone) return null;
-  const state    = geo?.state    ?? 'Bihar';
+  const state    = geo?.state    ?? 'Uttar Pradesh';
   const district = geo?.district ?? '';
   const zoneCode = geo?.zone ?? zone ?? '';
   const agro     = geo?.agro_climatic_zone ?? agroZone ?? '';
@@ -244,7 +244,7 @@ export default function AlertDetailPanel({ data, drillLevel, filters = {}, onClo
           <div style={{ flex:1, paddingRight:8 }}>
             <div style={{ fontWeight:800, fontSize:'0.94rem', lineHeight:1.3 }}>{data.name}</div>
             <div style={{ fontSize:'0.68rem', opacity:0.65, marginTop:2 }}>
-              Bihar, India · {data.level === 'district' ? 'District' : 'Block'} View
+              Uttar Pradesh, India · {data.level === 'district' ? 'District' : 'Block'} View
             </div>
           </div>
           {onClose && (
