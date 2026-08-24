@@ -117,7 +117,11 @@ export function getCurrentUser() {
   if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const u = JSON.parse(raw);
+    if (u.farmer_id === "84dfb9b5-f863-4062-a23a-b1e50840f129") u.farmer_id = null;
+    if (u.fpo_id === "cc6503ca-1344-4eae-bc10-49e88d41269d") u.fpo_id = null;
+    return u;
   } catch {
     return null;
   }

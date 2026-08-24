@@ -148,11 +148,7 @@ export default function FarmerDashboard() {
       let targetId = farmerId;
 
       if (targetId) {
-        try {
-          data = await api.getFarmer(targetId);
-        } catch (_) {
-          targetId = null;
-        }
+        data = await api.getFarmer(targetId).catch(() => null);
       }
 
       if (!data?.farmer) {
