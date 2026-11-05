@@ -366,8 +366,9 @@ export default function LayerPanel({
   imageSearchUrl,
   apiKey,
   days = 30,
+  defaultLayer = 'NDVI',
 }) {
-  const [layer, setLayer] = useState("NDVI");
+  const [layer, setLayer] = useState(defaultLayer);
   const [images, setImages] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [stats, setStats] = useState(null);
@@ -400,9 +401,14 @@ export default function LayerPanel({
 
   useEffect(() => {
     if (availableLayers.length > 0 && !availableLayers.includes(layer)) {
-      setLayer(availableLayers.includes("NDVI") ? "NDVI" : availableLayers[0]);
+      setLayer(availableLayers.includes(defaultLayer) ? defaultLayer : availableLayers.includes('NDVI') ? 'NDVI' : availableLayers[0]);
     }
-  }, [availableLayers, layer]);
+  }, [availableLayers, layer, defaultLayer]);
+
+  // Sync layer when defaultLayer prop changes (sidebar navigation)
+  useEffect(() => {
+    setLayer(defaultLayer);
+  }, [defaultLayer]);
 
   const polygonId = getPlotPolygonId(plot);
   const geojson = useMemo(() => getPlotBoundary(plot), [plot]);

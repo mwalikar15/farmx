@@ -37,7 +37,7 @@ export const USERS = {
     name: 'Only FPO',
     email: 'contact@onlyfpo.in',
     initials: 'OF',
-    fpo_id: null,
+    fpo_id: "6b85fb39-5ffb-493f-921c-158af2e04420",
     farmer_id: null,
     color: '#6A1B9A',
     roleLabel: 'Only FPO',

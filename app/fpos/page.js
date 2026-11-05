@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '../lib/api';
+import NewFpoModal from '../components/NewFpoModal';
 
 export default function FposListPage() {
   const [fpos, setFpos] = useState([]);
@@ -26,6 +27,10 @@ export default function FposListPage() {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleFpoCreated = (newFpo) => {
+    setFpos(prev => [newFpo, ...prev]);
   };
 
   return (
@@ -87,7 +92,7 @@ export default function FposListPage() {
                     <div className="d-flex gap-4" style={{ fontSize: '0.82rem' }}>
                       <div>
                         <div style={{ color: 'var(--agri-text-muted)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Members</div>
-                        <div className="fw-bold" style={{ fontSize: '1.1rem' }}>{fpo.farmer_count}</div>
+                        <div className="fw-bold" style={{ fontSize: '1.1rem' }}>{fpo.farmer_count || 0}</div>
                       </div>
                       <div>
                         <div style={{ color: 'var(--agri-text-muted)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>District</div>
@@ -112,6 +117,8 @@ export default function FposListPage() {
           ))}
         </div>
       )}
+
+      <NewFpoModal onFpoCreated={handleFpoCreated} />
     </div>
   );
 }

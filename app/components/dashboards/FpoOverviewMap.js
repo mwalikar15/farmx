@@ -59,8 +59,8 @@ export default function FpoOverviewMap({ farmers }) {
         const map = L.map(mapContainerRef.current).setView([20.5937, 78.9629], 5);
         mapInstanceRef.current = map;
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; Carto'
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
         // Load NDVI tile overlay

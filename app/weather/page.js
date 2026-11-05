@@ -9,8 +9,14 @@ const WeatherMap = dynamic(
   { ssr: false, loading: () => <div style={{ height: 400, background: '#e0e0e0', borderRadius: 12 }} /> }
 );
 
+function getYesterdayDate() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().split('T')[0];
+}
+
 export default function WeatherForecastPage() {
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(getYesterdayDate);
   const [lat, setLat] = useState('28.61');
   const [lon, setLon] = useState('77.21');
   

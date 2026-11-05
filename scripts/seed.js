@@ -277,7 +277,7 @@ async function seed() {
       VALUES
         ($1,'System of Rice Intensification (SRI) in UP','video','IISR Lucknow Extension','5:30','Learn how to maximize paddy yields in Gangetic plains using less water and fewer seeds.',1450),
         ($2,'Integrated Pest & Blight Management for Potato','article','ICAR-CPRI Regional Station',null,'Comprehensive guide to identifying and treating Late Blight in UP potato belt.',1120),
-        ($3,'Optimal Sowing Depth for Kharif Maize','video','TerraPulse AI','3:15','AI-generated tutorial on maximizing germination rates for Kharif maize.',530)
+        ($3,'Optimal Sowing Depth for Kharif Maize','video','TerraGrid AI','3:15','AI-generated tutorial on maximizing germination rates for Kharif maize.',530)
       ON CONFLICT DO NOTHING
     `, [cropMap['Paddy (Rice)'], cropMap['Potato'], cropMap['Maize']]);
     console.log('     3 education items done');

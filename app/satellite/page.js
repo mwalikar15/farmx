@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 
 const LayerPanel = dynamic(
@@ -58,6 +59,9 @@ function InfoChip({ icon, label, value, accent }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function SatelliteMonitoringPage() {
+  const searchParams = useSearchParams();
+  const defaultLayer = (searchParams.get('layer') || 'NDVI').toUpperCase();
+
   const [plot, setPlot] = useState(null);   // { polygonId, boundary, meta }
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [errMsg, setErrMsg] = useState('');
@@ -348,11 +352,12 @@ export default function SatelliteMonitoringPage() {
               <Spinner label="Fetching polygon from AgroMonitoring…" />
             ) : (
               <LayerPanel
-                key={POLYGON_ID}
+                key={`${POLYGON_ID}-${defaultLayer}`}
                 plot={plot}
                 imageSearchUrl={IMAGE_SEARCH_URL}
                 apiKey={AGRO_APP_ID}
                 days={DAYS}
+                defaultLayer={defaultLayer}
               />
             )}
           </div>

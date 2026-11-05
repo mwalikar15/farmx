@@ -47,38 +47,38 @@ AgriConnect bridges the gap between smallholder farmers, FPOs, field agents, and
 
 ## Key Features
 
-| Module | Description |
-|---|---|
-| Farmer Registry | CRUD, Aadhaar masking, FPO linking, geolocation |
-| FPO Management | Manage FPO profiles and member farmers |
-| Crop & Season Tracking | Multi-season crop history per farmer |
-| Produce Records | Harvest quantity, grade, availability |
-| Agro-Waste | Waste listing with type, qty, and availability window |
-| Weather & Soil | Current weather + 5-day forecast; NDVI and soil moisture |
-| Pest Advisories | Crop and region-tagged alerts |
-| POP Library | CSV-uploaded packages of practices per crop |
-| Govt Schemes | Filterable scheme directory with eligibility rules |
-| Education | Video and article content library |
-| Directories | Storage, soil labs, equipment providers |
-| Broadcasts | SMS/in-app with farmer filter criteria |
-| Support Tickets | Q&A ticketing with answer threads |
-| AI Recommendations | Fertiliser advice and climate risk per farm |
-| Land Records | Survey-number level land record lookup (Bhoomi/Bhulekh) |
+| Module                 | Description                                              |
+| ---------------------- | -------------------------------------------------------- |
+| Farmer Registry        | CRUD, Aadhaar masking, FPO linking, geolocation          |
+| FPO Management         | Manage FPO profiles and member farmers                   |
+| Crop & Season Tracking | Multi-season crop history per farmer                     |
+| Produce Records        | Harvest quantity, grade, availability                    |
+| Agro-Waste             | Waste listing with type, qty, and availability window    |
+| Weather & Soil         | Current weather + 5-day forecast; NDVI and soil moisture |
+| Pest Advisories        | Crop and region-tagged alerts                            |
+| POP Library            | CSV-uploaded packages of practices per crop              |
+| Govt Schemes           | Filterable scheme directory with eligibility rules       |
+| Education              | Video and article content library                        |
+| Directories            | Storage, soil labs, equipment providers                  |
+| Broadcasts             | SMS/in-app with farmer filter criteria                   |
+| Support Tickets        | Q&A ticketing with answer threads                        |
+| AI Recommendations     | Fertiliser advice and climate risk per farm              |
+| Land Records           | Survey-number level land record lookup (Bhoomi/Bhulekh)  |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
-| Language | JavaScript (ES Modules) |
-| UI | Bootstrap 5.3, Bootstrap Icons |
-| Charts | Chart.js 4 |
-| Database | PostgreSQL (with PostGIS extension) |
-| ORM/Driver | `pg` (node-postgres) |
-| Auth | Custom session-based auth via `AuthContext` |
-| Geospatial | PostGIS (GEOMETRY types, GIST indexes) |
+| Layer      | Technology                                     |
+| ---------- | ---------------------------------------------- |
+| Framework  | [Next.js 16](https://nextjs.org/) (App Router) |
+| Language   | JavaScript (ES Modules)                        |
+| UI         | Bootstrap 5.3, Bootstrap Icons                 |
+| Charts     | Chart.js 4                                     |
+| Database   | PostgreSQL (with PostGIS extension)            |
+| ORM/Driver | `pg` (node-postgres)                           |
+| Auth       | Custom session-based auth via `AuthContext`    |
+| Geospatial | PostGIS (GEOMETRY types, GIST indexes)         |
 
 ---
 
@@ -145,10 +145,13 @@ GRANT ALL PRIVILEGES ON DATABASE agriconnect TO agriconnect;
 ```
 
 > **Note:** PostGIS must be installed on your PostgreSQL server. On Ubuntu/Debian:
+>
 > ```bash
 > sudo apt install postgresql-16-postgis-3
 > ```
+>
 > On macOS with Homebrew:
+>
 > ```bash
 > brew install postgis
 > ```
@@ -276,13 +279,13 @@ Expected output:
 
 #### What the seed data includes
 
-| Entity | Sample Records |
-|---|---|
-| FPOs | Patna Kisan FPO, Nalanda Agri Producer Co., Mandya Raitha Sangha, Dharwad Krishi Cooperative, Muzaffarpur Fruit Growers |
-| Farmers | 13 farmers across Patna, Nalanda, Muzaffarpur, Vaishali, Buxar (Bihar) |
-| Crops | Paddy (Rice), Wheat, Maize, Sugarcane, Mustard, Lentil, Potato, Ragi |
-| Seasons | Kharif 2024/2025/2026, Rabi 2024/2025, Zaid 2025 |
-| Govt Schemes | PM-KISAN, Bihar Krishi Yantra Subsidy, Raitha Siri Scheme, PMFBY |
+| Entity       | Sample Records                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| FPOs         | Patna Kisan FPO, Nalanda Agri Producer Co., Mandya Raitha Sangha, Dharwad Krishi Cooperative, Muzaffarpur Fruit Growers |
+| Farmers      | 13 farmers across Patna, Nalanda, Muzaffarpur, Vaishali, Buxar (Bihar)                                                  |
+| Crops        | Paddy (Rice), Wheat, Maize, Sugarcane, Mustard, Lentil, Potato, Ragi                                                    |
+| Seasons      | Kharif 2024/2025/2026, Rabi 2024/2025, Zaid 2025                                                                        |
+| Govt Schemes | PM-KISAN, Bihar Krishi Yantra Subsidy, Raitha Siri Scheme, PMFBY                                                        |
 
 ---
 
@@ -302,14 +305,14 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 The seed script creates the following user accounts (password field is `hashed_placeholder` — replace with bcrypt hashes in production):
 
-| Username | Role | Description |
-|---|---|---|
-| `admin` | System Admin | Full platform access |
-| `fpo_admin` | FPO Admin | Manages Patna Kisan FPO |
-| `agent` | Field Agent | Field data entry access |
-| `dalal` | Aadhatiya (Trader) | Market-side produce view |
-| `rnd` | Agronomist | POP library and advisory management |
-| `farmer` | Farmer | Farmer self-service portal |
+| Username    | Role               | Description                         |
+| ----------- | ------------------ | ----------------------------------- |
+| `admin`     | System Admin       | Full platform access                |
+| `fpo_admin` | FPO Admin          | Manages Patna Kisan FPO             |
+| `agent`     | Field Agent        | Field data entry access             |
+| `dalal`     | Aadhatiya (Trader) | Market-side produce view            |
+| `rnd`       | Agronomist         | POP library and advisory management |
+| `farmer`    | Farmer             | Farmer self-service portal          |
 
 ---
 
@@ -388,32 +391,32 @@ The full base schema is defined in [`scripts/setup-db.js`](scripts/setup-db.js).
 
 ### Live Table Inventory (33 tables)
 
-| Group | Tables |
-|---|---|
-| Core Identity | `fpos`, `farmers`, `farmer_aadhaar`, `users`, `farmer_fpo_links` |
-| Agronomy | `crops`, `seasons`, `farms`, `farmer_crop_seasons` |
-| Spatial & Geospatial | `data_providers`, `spatial_grid_tiles`, `grid_tile_data`, `farm_tile_mappings` |
-| Produce & Waste | `produce_records`, `agro_waste_records` |
-| Climate Intelligence | `weather_snapshots`, `soil_satellite_snapshots`, `climate_risk_flags` |
-| Content & Advisory | `pest_disease_advisories`, `crop_pop_content`, `education_content`, `govt_schemes` |
-| Land Records | `land_records` |
-| Support & AI | `support_tickets`, `ticket_answers`, `chatbot_sessions`, `ai_recommendations` |
-| Platform Operations | `broadcast_messages`, `broadcast_recipients`, `audit_logs` |
-| Geo Directories | `storage_locations`, `soil_test_labs`, `equipment_providers` |
+| Group                | Tables                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Core Identity        | `fpos`, `farmers`, `farmer_aadhaar`, `users`, `farmer_fpo_links`                   |
+| Agronomy             | `crops`, `seasons`, `farms`, `farmer_crop_seasons`                                 |
+| Spatial & Geospatial | `data_providers`, `spatial_grid_tiles`, `grid_tile_data`, `farm_tile_mappings`     |
+| Produce & Waste      | `produce_records`, `agro_waste_records`                                            |
+| Climate Intelligence | `weather_snapshots`, `soil_satellite_snapshots`, `climate_risk_flags`              |
+| Content & Advisory   | `pest_disease_advisories`, `crop_pop_content`, `education_content`, `govt_schemes` |
+| Land Records         | `land_records`                                                                     |
+| Support & AI         | `support_tickets`, `ticket_answers`, `chatbot_sessions`, `ai_recommendations`      |
+| Platform Operations  | `broadcast_messages`, `broadcast_recipients`, `audit_logs`                         |
+| Geo Directories      | `storage_locations`, `soil_test_labs`, `equipment_providers`                       |
 
 ### Notable Column Differences: DDL vs. Live DB
 
 The following columns exist in the **live database** but are absent from `scripts/setup-db.js`. They must be applied as manual migrations on fresh installs (see [Step 4](#4-apply-post-ddl-migrations)):
 
-| Table | Column | Type | Notes |
-|---|---|---|---|
-| `farms` | `latitude` | `DOUBLE PRECISION` | Added after initial deploy; complements PostGIS `center` point for lightweight map pins |
-| `farms` | `longitude` | `DOUBLE PRECISION` | Same as above |
-| `farmers` | `latitude` | `DOUBLE PRECISION` | Column order: appears at end (added via `ALTER TABLE`) |
-| `farmers` | `longitude` | `DOUBLE PRECISION` | Same as above |
-| `crops` | `scientific_name` | `VARCHAR(200)` | Added after initial `crops` table creation |
-| `crops` | `variety` | `VARCHAR(200)` | Same as above |
-| `crops` | `crop_family` | `VARCHAR(200)` | Same as above |
+| Table     | Column            | Type               | Notes                                                                                   |
+| --------- | ----------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| `farms`   | `latitude`        | `DOUBLE PRECISION` | Added after initial deploy; complements PostGIS `center` point for lightweight map pins |
+| `farms`   | `longitude`       | `DOUBLE PRECISION` | Same as above                                                                           |
+| `farmers` | `latitude`        | `DOUBLE PRECISION` | Column order: appears at end (added via `ALTER TABLE`)                                  |
+| `farmers` | `longitude`       | `DOUBLE PRECISION` | Same as above                                                                           |
+| `crops`   | `scientific_name` | `VARCHAR(200)`     | Added after initial `crops` table creation                                              |
+| `crops`   | `variety`         | `VARCHAR(200)`     | Same as above                                                                           |
+| `crops`   | `crop_family`     | `VARCHAR(200)`     | Same as above                                                                           |
 
 ### Key Design Decisions
 
@@ -433,6 +436,7 @@ There is no automated migration framework in place. Schema changes are tracked m
 ### Applying a new migration
 
 1. Connect directly to the database:
+
    ```bash
    psql "postgresql://agriconnect:agriconnect123@localhost:5432/agriconnect"
    ```

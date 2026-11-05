@@ -1,23 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useCallback } from 'react';
-
-// ─── CDN loaders ──────────────────────────────────────────────────────────────
-function loadCSS(href) {
-  if (typeof document === 'undefined' || document.querySelector(`link[href="${href}"]`)) return;
-  const l = document.createElement('link');
-  l.rel = 'stylesheet'; l.href = href;
-  document.head.appendChild(l);
-}
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    if (typeof document === 'undefined') return reject();
-    if (document.querySelector(`script[src="${src}"]`)) return resolve();
-    const s = document.createElement('script');
-    s.src = src; s.async = true; s.onload = resolve; s.onerror = reject;
-    document.head.appendChild(s);
-  });
-}
+import 'leaflet/dist/leaflet.css';
 
 // ─── Risk helpers ─────────────────────────────────────────────────────────────
 const alertLevel = a =>
@@ -156,14 +140,13 @@ export default function PestOutbreakMap({
     let destroyed = false;
     async function init() {
       try {
-        loadCSS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
-        await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
-        while (!window.L) await new Promise(r => setTimeout(r, 80));
+        // Import Leaflet from the installed npm package (no CDN needed)
+        const L = (await import('leaflet')).default;
+
         if (destroyed || !containerRef.current) return;
 
         if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; }
 
-        const L = window.L;
         const [clat, clon] = biharBounds?.center ?? [26.8467, 80.9462];
         const zoom         = biharBounds?.zoom   ?? 7;
 
@@ -173,10 +156,10 @@ export default function PestOutbreakMap({
         });
         mapRef.current = map;
 
-        // Base tile — clean light Carto
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          attribution:'© OpenStreetMap © CartoDB',
-          subdomains:'abcd', maxZoom:19,
+        // Base tile — OpenStreetMap (free, no API key required)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          subdomains:'abc', maxZoom:19,
         }).addTo(map);
 
         // State boundary hint
@@ -232,9 +215,9 @@ export default function PestOutbreakMap({
   }, [drillLevel]); // eslint-disable-line
 
   // ── Draw markers whenever data or filters change ──────────────────────────
-  const drawMarkers = useCallback(() => {
-    if (!readyRef.current || !markerLayer.current || !window.L) return;
-    const L     = window.L;
+  const drawMarkers = useCallback(async () => {
+    if (!readyRef.current || !markerLayer.current) return;
+    const L     = (await import('leaflet')).default;
     const layer = markerLayer.current;
     layer.clearLayers();
     const isBlock = drillLevel !== 'state';

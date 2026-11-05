@@ -78,8 +78,8 @@ export default function FarmerOverviewMap({ farms = [], farmer }) {
         const map = L.map(mapContainerRef.current).setView([defaultLat, defaultLon], 13);
         mapInstanceRef.current = map;
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; Carto'
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
         // Load NDVI tile overlay

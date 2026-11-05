@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '../../lib/api';
+import NewFpoModal from '../NewFpoModal';
 
 export default function FpoAdminDashboard() {
   const [fpos, setFpos] = useState([]);
@@ -28,15 +29,19 @@ export default function FpoAdminDashboard() {
     }
   };
 
+  const handleFpoCreated = (newFpo) => {
+    setFpos(prev => [newFpo, ...prev]);
+  };
+
   return (
     <div>
       <div className="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
         <div>
-          <h1 className="page-title">Farmer Producer Organisations</h1>
-          <p className="page-subtitle">{fpos.length} FPOs onboarded across Uttar Pradesh</p>
+          <h1 className="page-title">Organisations</h1>
+          <p className="page-subtitle">{fpos.length} orgnizations onboarded across Uttar Pradesh</p>
         </div>
         <button className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newFpoModal">
-          <i className="bi bi-building-add me-2"></i>Add FPO
+          <i className="bi bi-building-add me-2"></i>Add Organisation
         </button>
       </div>
 
@@ -87,7 +92,7 @@ export default function FpoAdminDashboard() {
                     <div className="d-flex gap-4" style={{ fontSize: '0.82rem' }}>
                       <div>
                         <div style={{ color: 'var(--agri-text-muted)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Members</div>
-                        <div className="fw-bold" style={{ fontSize: '1.1rem' }}>{fpo.farmer_count}</div>
+                        <div className="fw-bold" style={{ fontSize: '1.1rem' }}>{fpo.farmer_count || 0}</div>
                       </div>
                       <div>
                         <div style={{ color: 'var(--agri-text-muted)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>District</div>
@@ -112,6 +117,8 @@ export default function FpoAdminDashboard() {
           ))}
         </div>
       )}
+
+      <NewFpoModal onFpoCreated={handleFpoCreated} />
     </div>
   );
 }

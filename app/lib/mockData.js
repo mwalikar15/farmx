@@ -1,5 +1,5 @@
 // ============================================================
-// TerraPulse MVP — Mock Data Layer (Uttar Pradesh)
+// TerraGrid MVP — Mock Data Layer (Uttar Pradesh)
 // ============================================================
 
 // ----- Crop Master -----
@@ -115,9 +115,9 @@ export const weatherSnapshots = {
 export const broadcasts = [
   { id: 1, body: 'Kharif 2026 sowing advisory: Ensure seed treatment before sowing paddy in UP. Contact your nearest KVK for guidance.', channel: 'sms', filter_criteria: { state: 'Uttar Pradesh', crop_id: 1 }, sent_by: 'System Admin', sent_at: '2026-06-18T09:00:00Z', recipient_count: 245, status: 'delivered' },
   { id: 2, body: 'Heavy rainfall expected in Lucknow district over the next 3 days. Ensure proper drainage in paddy fields.', channel: 'sms', filter_criteria: { district: 'Lucknow' }, sent_by: 'System Admin', sent_at: '2026-07-01T14:30:00Z', recipient_count: 89, status: 'delivered' },
-  { id: 3, body: 'Potato growers in Agra: Pest alert — Late Blight activity reported. Apply recommended fungicide. See advisory on TerraPulse.', channel: 'in_app', filter_criteria: { district: 'Agra', crop_id: 7 }, sent_by: 'FPO Admin', sent_at: '2026-06-28T11:00:00Z', recipient_count: 34, status: 'delivered' },
+  { id: 3, body: 'Potato growers in Agra: Pest alert — Late Blight activity reported. Apply recommended fungicide. See advisory on TerraGrid.', channel: 'in_app', filter_criteria: { district: 'Agra', crop_id: 7 }, sent_by: 'FPO Admin', sent_at: '2026-06-28T11:00:00Z', recipient_count: 34, status: 'delivered' },
   { id: 4, body: 'FPO bulk produce upload for Rabi 2025 is complete. Please verify your produce records on your profile.', channel: 'in_app', filter_criteria: { fpo_id: 2 }, sent_by: 'FPO Admin', sent_at: '2026-04-05T10:00:00Z', recipient_count: 18, status: 'delivered' },
-  { id: 5, body: 'New government scheme: PM-KISAN installment due. Check eligibility on the TerraPulse Schemes page.', channel: 'sms', filter_criteria: { state: 'Uttar Pradesh' }, sent_by: 'System Admin', sent_at: '2026-05-15T08:00:00Z', recipient_count: 312, status: 'delivered' },
+  { id: 5, body: 'New government scheme: PM-KISAN installment due. Check eligibility on the TerraGrid Schemes page.', channel: 'sms', filter_criteria: { state: 'Uttar Pradesh' }, sent_by: 'System Admin', sent_at: '2026-05-15T08:00:00Z', recipient_count: 312, status: 'delivered' },
 ];
 
 // ----- Recent Activity Feed -----
@@ -200,7 +200,7 @@ export const equipmentProviders = [
 export const educationContent = [
   { id: 1, crop_id: 1, title: 'System of Rice Intensification (SRI) in UP', type: 'video', duration: '5:30', author: 'IISR Lucknow Extension', views: 1450, description: 'Learn how to maximize paddy yields using less water and fewer seeds.' },
   { id: 2, crop_id: 7, title: 'Integrated Pest & Blight Management for Potato', type: 'article', read_time: '4 min', author: 'ICAR-CPRI', views: 1120, description: 'Comprehensive guide to identifying and treating Late Blight in UP potato belt.' },
-  { id: 3, crop_id: 3, title: 'Optimal Sowing Depth for Maize', type: 'video', duration: '3:15', author: 'TerraPulse AI', views: 530, description: 'AI-generated tutorial on maximizing germination rates for Kharif maize.' }
+  { id: 3, crop_id: 3, title: 'Optimal Sowing Depth for Maize', type: 'video', duration: '3:15', author: 'TerraGrid AI', views: 530, description: 'AI-generated tutorial on maximizing germination rates for Kharif maize.' }
 ];
 
 export const govtSchemes = [

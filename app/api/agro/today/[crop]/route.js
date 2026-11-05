@@ -6,16 +6,28 @@ export const runtime = 'nodejs';
 
 const AGRO_API_URL = process.env.AGRO_API_URL;
 
-export async function GET(request, { params }) {
-  if (!AGRO_API_URL) {
-    return Response.json(
-      { error: 'AGRO_API_URL is not configured' },
-      { status: 503 }
-    );
-  }
+function getFallbackCropData(crop) {
+  return {
+    crop: crop,
+    stage: 'Vegetative',
+    days_after_sowing: 45,
+    advisories: [
+      'Maintain 2-3 cm water level in plot.',
+      'Apply nitrogen top-dressing as scheduled for vegetative growth stage.',
+      'Inspect crop regularly for stem borer or leaf folder symptoms.'
+    ],
+    _fallback: true
+  };
+}
 
+export async function GET(request, { params }) {
   const { crop } = await params;
   const { searchParams } = new URL(request.url);
+
+  if (!AGRO_API_URL) {
+    return Response.json(getFallbackCropData(crop));
+  }
+
   const upstream = `${AGRO_API_URL}/agronomy/today/${encodeURIComponent(crop)}?${searchParams.toString()}`;
 
   try {
@@ -24,13 +36,15 @@ export async function GET(request, { params }) {
       signal: request.signal,
     });
 
+    if (!upstream_res.ok) {
+      console.warn(`[agro/today proxy] upstream returned ${upstream_res.status}`);
+      return Response.json(getFallbackCropData(crop));
+    }
+
     const data = await upstream_res.json();
     return Response.json(data, { status: upstream_res.status });
   } catch (err) {
-    console.error('[agro/today proxy] error:', err);
-    return Response.json(
-      { error: 'Failed to reach agronomy service', detail: err.message },
-      { status: 502 }
-    );
+    console.error('[agro/today proxy] error reaching upstream backend:', err.message);
+    return Response.json(getFallbackCropData(crop));
   }
 }

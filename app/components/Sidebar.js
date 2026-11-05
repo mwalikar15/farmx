@@ -12,26 +12,31 @@ const ALL_NAV_ITEMS = [
   { section: 'Farmer Management' },
   { href: '/farmers', label: 'Farmers', icon: 'bi-people-fill', roles: ['system_admin', 'fpo_admin', 'agronomist'] },
   { href: '/farmers/new', label: 'Register Farmer', icon: 'bi-person-plus-fill', roles: ['system_admin', 'fpo_admin'] },
-  { section: 'Organisation' },
-  { href: '/fpos', label: 'FPOs', icon: 'bi-building', roles: ['system_admin'] },
+  { section: 'Climate Shocks' },
+  { href: '/weather', label: 'Rain Forecast', icon: 'bi-cloud-sun', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
+  { href: '/frost', label: 'Ground Frost', icon: 'bi-thermometer-snow', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
+  { section: 'Plant Health' },
+  { href: '/satellite?layer=NDVI', label: 'Vegetation Stress', icon: 'bi-flower2', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
+  { href: '/satellite?layer=NDWI', label: 'Water Stress', icon: 'bi-droplet-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
+  { href: '/satellite?layer=EVI2', label: 'Growth Monitoring', icon: 'bi-bar-chart-line-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
+  { href: '/advisories', label: 'Pest & Disease Warnings', icon: 'bi-shield-exclamation' },
+  { section: 'Connect and Collaborate' },
   { href: '/produce', label: 'Produce Records', icon: 'bi-box-seam-fill' },
-  { section: 'Market Linkage' },
   { href: '/directories/storage', label: 'Storage Locations', icon: 'bi-snow' },
   { href: '/directories/equipment', label: 'Equipment Providers', icon: 'bi-truck-front' },
   { href: '/directories/soil-labs', label: 'Soil Testing Labs', icon: 'bi-droplet-half', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
   { href: '/agro-waste', label: 'Agro-Waste', icon: 'bi-recycle', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { section: 'Communication & R&D' },
-  { href: '/advisories', label: 'Pest & Disease Alerts', icon: 'bi-shield-exclamation' },
-  { href: '/broadcasts', label: 'Broadcasts', icon: 'bi-megaphone-fill', roles: ['system_admin', 'fpo_admin'] },
-  { href: '/support', label: 'Support & Q&A', icon: 'bi-headset', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { section: 'Field Intelligence' },
-  { href: '/weather', label: 'Weather Forecast', icon: 'bi-cloud-sun', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { href: '/satellite', label: 'Satellite Monitor', icon: 'bi-bandaid', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
-  { section: 'Knowledge & AI' },
   { href: '/education', label: 'POP & Education', icon: 'bi-journal-richtext' },
-  { href: '/pop-library', label: 'POP Library', icon: 'bi-file-earmark-spreadsheet-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
   { href: '/schemes', label: 'Govt Schemes', icon: 'bi-bank2' },
+  // { href: '/pop-library', label: 'POP Library', icon: 'bi-file-earmark-spreadsheet-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
+  { section: 'Communication' },
+  // { href: '/broadcasts', label: 'Broadcasts', icon: 'bi-megaphone-fill', roles: ['system_admin', 'fpo_admin'] },
+  { href: '/support', label: 'Support & Q&A', icon: 'bi-headset', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
+  { section: 'Knowledge & AI' },
   { href: '/chatbot', label: 'AI Assistant', icon: 'bi-robot', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
+  // { section: 'Organisation' },
+  // { href: '/fpos', label: 'FPOs', icon: 'bi-building', roles: ['system_admin'] },
+ 
 ];
 
 const ROLE_COLORS = {
@@ -168,10 +173,13 @@ export default function Sidebar() {
               );
             }
 
-            const isActive =
-              item.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(item.href);
+            // Strip query string from href for pathname matching
+            const hrefPath = item.href.split('?')[0];
+            const hrefSearch = item.href.includes('?') ? item.href.split('?')[1] : null;
+            const isActive = hrefPath === '/'
+              ? pathname === '/'
+              : pathname.startsWith(hrefPath) &&
+                (!hrefSearch || (typeof window !== 'undefined' && window.location.search === `?${hrefSearch}`));
 
             return (
               <Link
