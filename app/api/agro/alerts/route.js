@@ -6,6 +6,8 @@
 export const runtime = 'nodejs';
 
 const AGRO_API_URL = process.env.AGRO_API_URL;
+let lastUpstreamFailure = 0;
+const RETRY_INTERVAL_MS = 30000; // 30s circuit-breaker backoff if upstream is down
 
 function getFallbackAlerts(searchParams) {
   const lat = parseFloat(searchParams.get('lat') || '26.85');
@@ -55,16 +57,21 @@ function getFallbackAlerts(searchParams) {
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
 
-  if (!AGRO_API_URL) {
+  if (!AGRO_API_URL || (Date.now() - lastUpstreamFailure < RETRY_INTERVAL_MS)) {
     return Response.json(getFallbackAlerts(searchParams));
   }
 
   const upstream = `${AGRO_API_URL}/api/v1/alerts?${searchParams.toString()}`;
 
   try {
+    const timeoutSignal = AbortSignal.timeout(2000);
+    const combinedSignal = request.signal
+      ? AbortSignal.any([request.signal, timeoutSignal])
+      : timeoutSignal;
+
     const upstream_res = await fetch(upstream, {
       headers: { 'Accept': 'application/json' },
-      signal: request.signal,
+      signal: combinedSignal,
     });
 
     if (!upstream_res.ok) {
@@ -75,7 +82,8 @@ export async function GET(request) {
     const data = await upstream_res.json();
     return Response.json(data, { status: upstream_res.status });
   } catch (err) {
-    console.error('[agro/alerts proxy] error reaching upstream backend:', err.message);
+    lastUpstreamFailure = Date.now();
+    console.warn('[agro/alerts proxy] Upstream backend offline, serving fallback alerts:', err.message);
     return Response.json(getFallbackAlerts(searchParams));
   }
 }

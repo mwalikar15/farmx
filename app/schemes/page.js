@@ -7,6 +7,8 @@ export default function SchemesPage() {
   const [farmers, setFarmers] = useState([]);
   const [schemes, setSchemes] = useState([]);
   const [selectedFarmerId, setSelectedFarmerId] = useState('');
+  const [publicState, setPublicState] = useState('Uttar Pradesh');
+  const [publicLandAcres, setPublicLandAcres] = useState('2.5');
   const [matchedSchemes, setMatchedSchemes] = useState(null);
   const [loading, setLoading] = useState(true);
   
@@ -29,14 +31,21 @@ export default function SchemesPage() {
   }, []);
 
   const checkEligibility = () => {
-    if (!selectedFarmerId) return;
-    const farmer = farmers.find(f => f.id === parseInt(selectedFarmerId));
-    if (!farmer) return;
+    let stateToCheck = publicState;
+    let landToCheck = parseFloat(publicLandAcres) || 0;
+
+    if (selectedFarmerId) {
+      const farmer = farmers.find(f => f.id === parseInt(selectedFarmerId));
+      if (farmer) {
+        stateToCheck = farmer.state || 'Uttar Pradesh';
+        landToCheck = farmer.total_land_acres || 0;
+      }
+    }
 
     const matches = schemes.filter(scheme => {
        const states = scheme.eligible_states ? (Array.isArray(scheme.eligible_states) ? scheme.eligible_states : [scheme.eligible_states]) : ['All'];
-       const stateMatch = states.includes('All') || states.includes(farmer.state);
-       const landMatch = (farmer.total_land_acres || 0) <= (scheme.max_land_acres || 9999);
+       const stateMatch = states.includes('All') || states.includes(stateToCheck);
+       const landMatch = landToCheck <= (scheme.max_land_acres || 9999);
        return stateMatch && landMatch;
     });
     
@@ -65,8 +74,8 @@ export default function SchemesPage() {
     <div>
       <div className="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
         <div>
-          <h1 className="page-title">Government Schemes</h1>
-          <p className="page-subtitle">Directory of subsidies, insurance, and matching engine</p>
+          <h1 className="page-title">Government Schemes & Subsidies</h1>
+          <p className="page-subtitle">Open public directory of subsidies, crop insurance, and eligibility matching</p>
         </div>
         <button className="btn btn-primary" onClick={() => setShowModal(true)}>
           <i className="bi bi-plus-lg me-2"></i>Add Scheme
@@ -77,34 +86,74 @@ export default function SchemesPage() {
          <div className="col-lg-8">
             <div className="card shadow-sm border-0" style={{ borderRadius: '16px' }}>
                <div className="card-body p-4">
-                  <h6 className="fw-bold mb-4" style={{ color: 'var(--agri-primary)' }}><i className="bi bi-magic me-2"></i>Eligibility Matcher</h6>
+                  <h6 className="fw-bold mb-4" style={{ color: 'var(--agri-primary)' }}>
+                    <i className="bi bi-magic me-2"></i>Public Eligibility Matcher
+                  </h6>
+                  
                   <div className="row g-3 align-items-end">
-                     <div className="col-md-8">
-                        <label className="form-label" style={{ fontSize: '0.85rem' }}>Select Farmer Profile</label>
-                        <select className="form-select" value={selectedFarmerId} onChange={e => setSelectedFarmerId(e.target.value)}>
-                           <option value="">-- Choose a farmer --</option>
-                           {farmers.map(f => (
-                              <option key={f.id} value={f.id}>{f.name} ({f.state} - {f.total_land_acres || 0} acres)</option>
-                           ))}
+                     <div className="col-md-5">
+                        <label className="form-label" style={{ fontSize: '0.85rem' }}>Select State</label>
+                        <select className="form-select" value={publicState} onChange={e => { setPublicState(e.target.value); setSelectedFarmerId(''); }}>
+                           <option value="Uttar Pradesh">Uttar Pradesh</option>
+                           <option value="All">All States / Central</option>
+                           <option value="Bihar">Bihar</option>
+                           <option value="Karnataka">Karnataka</option>
                         </select>
                      </div>
+
                      <div className="col-md-4">
-                        <button className="btn btn-primary w-100" onClick={checkEligibility} disabled={!selectedFarmerId}>
-                           Run Match
+                        <label className="form-label" style={{ fontSize: '0.85rem' }}>Land Holding (Acres)</label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          className="form-control"
+                          value={publicLandAcres}
+                          onChange={e => { setPublicLandAcres(e.target.value); setSelectedFarmerId(''); }}
+                          placeholder="e.g. 2.5"
+                        />
+                     </div>
+
+                     <div className="col-md-3">
+                        <button className="btn btn-primary w-100" onClick={checkEligibility}>
+                           <i className="bi bi-search me-1"></i> Check
                         </button>
                      </div>
+
+                     {farmers.length > 0 && (
+                       <div className="col-12 pt-2">
+                         <div className="accordion accordion-flush" id="farmerProfileAccordion">
+                           <div className="accordion-item border-0 bg-transparent">
+                             <h2 className="accordion-header">
+                               <button className="accordion-button collapsed p-0 bg-transparent text-muted small shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFarmer">
+                                 <i className="bi bi-person-badge me-2"></i>Or check against existing registered profile
+                               </button>
+                             </h2>
+                             <div id="collapseFarmer" className="accordion-collapse collapse pt-2">
+                               <select className="form-select form-select-sm" value={selectedFarmerId} onChange={e => setSelectedFarmerId(e.target.value)}>
+                                  <option value="">-- Choose registered farmer profile --</option>
+                                  {farmers.map(f => (
+                                     <option key={f.id} value={f.id}>{f.name} ({f.state} - {f.total_land_acres || 0} acres)</option>
+                                  ))}
+                               </select>
+                             </div>
+                           </div>
+                         </div>
+                       </div>
+                     )}
                   </div>
 
                   {matchedSchemes && (
                      <div className="mt-4 p-4 animate-fade-in" style={{ background: '#F8F9FA', borderRadius: '12px', border: '1px solid var(--agri-border-light)' }}>
-                        <h6 className="fw-bold mb-3 text-success">
-                           <i className="bi bi-check-circle-fill me-2"></i>Found {matchedSchemes.length} Eligible Schemes
+                        <h6 className="fw-bold mb-3 text-success d-flex justify-content-between align-items-center">
+                           <span><i className="bi bi-check-circle-fill me-2"></i>Found {matchedSchemes.length} Matching Schemes</span>
+                           <span className="badge bg-success-subtle text-success border border-success-subtle">{publicState} · {publicLandAcres} acres</span>
                         </h6>
                         {matchedSchemes.length > 0 ? (
                            <div className="d-flex flex-column gap-2">
                               {matchedSchemes.map(s => (
                                  <div key={s.id} className="p-3 bg-white shadow-sm" style={{ borderRadius: '8px', border: '1px solid #e0e0e0' }}>
-                                    <div className="d-flex justify-content-between">
+                                    <div className="d-flex justify-content-between align-items-center">
                                        <span className="fw-bold text-primary">{s.name}</span>
                                        <span className="badge bg-success">{s.amount}</span>
                                     </div>
@@ -113,7 +162,7 @@ export default function SchemesPage() {
                               ))}
                            </div>
                         ) : (
-                           <div style={{ fontSize: '0.85rem', color: 'var(--agri-text-muted)' }}>No schemes matched the criteria for this farmer.</div>
+                           <div style={{ fontSize: '0.85rem', color: 'var(--agri-text-muted)' }}>No schemes matched the specified state and landholding criteria.</div>
                         )}
                      </div>
                   )}

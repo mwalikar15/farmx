@@ -1,169 +1,120 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '../lib/AuthContext';
+import { usePathname } from 'next/navigation';
+import BRAND_CONFIG from '../config/branding';
 
-const ROLE_COLORS = {
-  system_admin: '#1565C0',
-  fpo_admin:    '#2E7D32',
-  field_agent:  '#6A1B9A',
-  aadhatiya:    '#E65100',
-  agronomist:   '#00695C',
-  farmer:       '#558B2F',
-};
-
-const ROLE_LABELS = {
-  system_admin: 'System Admin',
-  fpo_admin:    'FPO Admin',
-  field_agent:  'Field Agent',
-  aadhatiya:    'Aadhatiya / Dalal',
-  agronomist:   'Agronomist / R&D',
-  farmer:       'Farmer',
-};
-
-const ROLE_ICONS = {
-  system_admin: 'bi-shield-fill-check',
-  fpo_admin:    'bi-building-fill',
-  field_agent:  'bi-person-badge-fill',
-  aadhatiya:    'bi-shop-window',
-  agronomist:   'bi-journal-richtext',
-  farmer:       'bi-person-lines-fill',
+const ROUTE_TITLES = {
+  '/weather': { title: 'Rain Forecast', category: 'Climate Shocks', icon: 'bi-cloud-sun' },
+  '/frost': { title: 'Ground Frost', category: 'Climate Shocks', icon: 'bi-thermometer-snow' },
+  '/satellite': { title: 'Satellite Monitoring', category: 'Plant Health', icon: 'bi-flower2' },
+  '/advisories': { title: 'Pest & Disease Warnings', category: 'Plant Health', icon: 'bi-shield-exclamation' },
+  '/produce': { title: 'Produce Records', category: 'Connect & Collaborate', icon: 'bi-box-seam-fill' },
+  '/directories/storage': { title: 'Storage Locations', category: 'Connect & Collaborate', icon: 'bi-snow' },
+  '/directories/equipment': { title: 'Equipment Providers', category: 'Connect & Collaborate', icon: 'bi-truck-front-fill' },
+  '/directories/soil-labs': { title: 'Soil Testing Labs', category: 'Connect & Collaborate', icon: 'bi-droplet-half' },
+  '/agro-waste': { title: 'Agro-Waste Directory', category: 'Connect & Collaborate', icon: 'bi-recycle' },
+  '/schemes': { title: 'Govt Schemes & Subsidies', category: 'Connect & Collaborate', icon: 'bi-bank2' },
 };
 
 export default function TopNav() {
   const pathname = usePathname();
-  const router   = useRouter();
-  const { user, logout } = useAuth();
-
-  const toggleSidebar = () => {
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('sidebar-overlay');
-    if (sidebar) sidebar.classList.toggle('show');
-    if (overlay) overlay.classList.toggle('show');
-  };
-
-  const handleLogout = () => {
-    logout();
-    router.push('/login');
-  };
-
-  const role      = user?.role || 'system_admin';
-  const roleColor = ROLE_COLORS[role] || '#2E7D32';
-  const roleLabel = ROLE_LABELS[role] || 'User';
-  const roleIcon  = ROLE_ICONS[role]  || 'bi-person';
+  const isHome = pathname === '/';
+  const currentRoute = ROUTE_TITLES[pathname] || null;
 
   return (
-    <>
-      <header className="topnav">
-        <button
-          className="topnav-icon-btn d-lg-none me-2"
-          onClick={toggleSidebar}
-          aria-label="Toggle sidebar"
-        >
-          <i className="bi bi-list" style={{ fontSize: '1.4rem' }}></i>
-        </button>
-
-        <div className="topnav-search d-none d-md-block">
-          <i className="bi bi-search"></i>
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Search farmers, FPOs, produce..."
-            id="global-search"
-          />
-        </div>
-
-        <div className="topnav-actions">
-          {/* Role badge */}
-          <div className="d-none d-sm-flex align-items-center" style={{
-            padding: '5px 12px',
-            borderRadius: '20px',
-            background: `${roleColor}18`,
-            border: `1px solid ${roleColor}33`,
-            gap: '6px',
-          }}>
-            <i className={`bi ${roleIcon}`} style={{ color: roleColor, fontSize: '0.85rem' }} />
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: roleColor }}>{roleLabel}</span>
-          </div>
-
-          <button className="topnav-icon-btn" title="Notifications">
-            <i className="bi bi-bell"></i>
-            <span className="badge-dot"></span>
-          </button>
-
-          <button className="topnav-icon-btn d-none d-sm-flex" title="Language">
-            <i className="bi bi-translate"></i>
-          </button>
-
-          <div className="dropdown">
-            <div
-              className="topnav-avatar"
-              role="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-              id="user-menu-toggle"
-              style={{ background: roleColor, cursor: 'pointer' }}
-            >
-              {user?.initials || 'SA'}
+    <header className="topnav border-bottom bg-white shadow-sm" style={{ minHeight: '64px' }}>
+      <div className="container-fluid d-flex align-items-center justify-content-between px-3 px-lg-4" style={{ maxWidth: '1440px', margin: '0 auto' }}>
+        
+        {/* Brand & Home Link */}
+        <div className="d-flex align-items-center gap-3">
+          <Link href="/" className="text-decoration-none d-flex align-items-center gap-2">
+            <span style={{ fontSize: '1.4rem' }}>{BRAND_CONFIG.logoIcon}</span>
+            <div className="d-flex flex-column">
+              <span className="fw-bold" style={{ color: 'var(--agri-text-primary)', fontSize: '1.1rem', letterSpacing: '-0.3px', lineHeight: 1.1 }}>
+                {BRAND_CONFIG.name}
+              </span>
+              <span className="text-muted" style={{ fontSize: '0.68rem', letterSpacing: '0.02em' }}>
+                Open Agricultural Intelligence
+              </span>
             </div>
-            <ul className="dropdown-menu dropdown-menu-end" style={{ borderRadius: '12px', padding: '8px', minWidth: '220px' }}>
-              <li>
-                <div style={{ padding: '8px 16px', fontSize: '0.85rem' }}>
-                  <div style={{ fontWeight: 700 }}>{user?.name || 'System Admin'}</div>
-                  <div style={{ color: 'var(--agri-text-muted)', fontSize: '0.75rem', marginTop: '2px' }}>
-                    {user?.email || '—'}
-                  </div>
-                  <div style={{ marginTop: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '3px 8px', borderRadius: '20px', background: `${roleColor}18`, border: `1px solid ${roleColor}33` }}>
-                    <i className={`bi ${roleIcon}`} style={{ color: roleColor, fontSize: '0.7rem' }} />
-                    <span style={{ fontSize: '0.7rem', fontWeight: 600, color: roleColor }}>{roleLabel}</span>
-                  </div>
-                </div>
-              </li>
-              <li><hr className="dropdown-divider" /></li>
-              <li><a className="dropdown-item" href="#" style={{ borderRadius: '8px', fontSize: '0.85rem' }}><i className="bi bi-person me-2"></i>Profile</a></li>
-              <li><a className="dropdown-item" href="#" style={{ borderRadius: '8px', fontSize: '0.85rem' }}><i className="bi bi-gear me-2"></i>Settings</a></li>
-              <li><hr className="dropdown-divider" /></li>
-              <li>
-                <button
-                  id="logout-btn"
-                  className="dropdown-item text-danger"
-                  onClick={handleLogout}
-                  style={{ borderRadius: '8px', fontSize: '0.85rem', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer' }}
-                >
-                  <i className="bi bi-box-arrow-right me-2"></i>Logout
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </header>
+          </Link>
 
-      {/* Mobile Bottom Navigation */}
-      <div className="mobile-bottom-nav">
-        <div className="mobile-bottom-nav-inner">
-          <Link href="/" className={`mobile-nav-item ${pathname === '/' ? 'active' : ''}`}>
-            <i className="bi bi-grid-1x2-fill"></i>
-            Dashboard
-          </Link>
-          <Link href="/farmers" className={`mobile-nav-item ${pathname.startsWith('/farmers') ? 'active' : ''}`}>
-            <i className="bi bi-people-fill"></i>
-            Farmers
-          </Link>
-          <Link href="/fpos" className={`mobile-nav-item ${pathname.startsWith('/fpos') ? 'active' : ''}`}>
-            <i className="bi bi-building"></i>
-            FPOs
-          </Link>
-          <Link href="/produce" className={`mobile-nav-item ${pathname.startsWith('/produce') ? 'active' : ''}`}>
-            <i className="bi bi-box-seam-fill"></i>
-            Produce
-          </Link>
-          <Link href="/broadcasts" className={`mobile-nav-item ${pathname.startsWith('/broadcasts') ? 'active' : ''}`}>
-            <i className="bi bi-megaphone-fill"></i>
-            Alerts
-          </Link>
+          {/* Breadcrumb or Back Button */}
+          {!isHome && (
+            <div className="d-flex align-items-center gap-2 ms-2 ms-md-3 ps-2 ps-md-3 border-start">
+              <Link
+                href="/"
+                className="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-1 shadow-sm"
+                style={{ fontSize: '0.78rem', padding: '4px 12px' }}
+              >
+                <i className="bi bi-arrow-left"></i>
+                <span>All Features</span>
+              </Link>
+
+              {currentRoute && (
+                <div className="d-none d-md-flex align-items-center gap-2 ms-1">
+                  <span className="text-muted small">/</span>
+                  <span className="badge bg-light text-secondary border" style={{ fontSize: '0.75rem' }}>
+                    {currentRoute.category}
+                  </span>
+                  <span className="fw-bold text-dark" style={{ fontSize: '0.85rem' }}>
+                    <i className={`bi ${currentRoute.icon} me-1 text-primary`}></i>
+                    {currentRoute.title}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
+
+        {/* Home Navigation Jump Anchors */}
+        {isHome && (
+          <nav className="d-none d-lg-flex align-items-center gap-1">
+            <a
+              href="#climate-shocks"
+              className="btn btn-sm btn-light rounded-pill px-3 py-1 text-secondary fw-semibold"
+              style={{ fontSize: '0.8rem' }}
+            >
+              <i className="bi bi-cloud-sun text-primary me-1"></i> Climate Shocks
+            </a>
+            <a
+              href="#plant-health"
+              className="btn btn-sm btn-light rounded-pill px-3 py-1 text-secondary fw-semibold"
+              style={{ fontSize: '0.8rem' }}
+            >
+              <i className="bi bi-flower2 text-success me-1"></i> Plant Health
+            </a>
+            <a
+              href="#connect-collaborate"
+              className="btn btn-sm btn-light rounded-pill px-3 py-1 text-secondary fw-semibold"
+              style={{ fontSize: '0.8rem' }}
+            >
+              <i className="bi bi-people text-warning me-1"></i> Connect & Collaborate
+            </a>
+          </nav>
+        )}
+
+        {/* Right Info: State coverage */}
+        <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-light border" style={{ fontSize: '0.78rem', color: '#475569' }}>
+            <i className="bi bi-geo-alt-fill text-danger"></i>
+            <span className="fw-semibold">Uttar Pradesh</span>
+          </div>
+
+          {!isHome && (
+            <Link
+              href="/"
+              className="btn btn-sm btn-success rounded-pill d-none d-sm-inline-flex align-items-center gap-1"
+              style={{ fontSize: '0.78rem', padding: '5px 12px' }}
+            >
+              <i className="bi bi-grid-fill"></i>
+              <span>Feature Hub</span>
+            </Link>
+          )}
+        </div>
+
       </div>
-    </>
+    </header>
   );
 }

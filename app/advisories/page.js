@@ -118,7 +118,7 @@ export default function BiharOutbreakDashboard() {
       .catch(err => console.error('Failed to load uttar-pradesh-district-blocks.json:', err));
   }, []);
 
-  // ─── 2. Fetch alerts for all 38 Bihar districts ────────────────────────────
+  // ─── 2. Fetch alerts for key regional districts (throttled to preserve CPU) ─
   const fetchDistrictAlerts = useCallback(async (districtList) => {
     if (!districtList?.length) return;
     setLoadingAlerts(true);
@@ -126,12 +126,17 @@ export default function BiharOutbreakDashboard() {
     abortRef.current = new AbortController();
     const { signal } = abortRef.current;
 
-    const BATCH = 5;
+    // Prioritize top 12 regional hub districts for instant state overview
+    const targetList = districtList.slice(0, 12);
+    const BATCH = 4;
     try {
-      for (let i = 0; i < districtList.length; i += BATCH) {
+      const allAlerts = {};
+      const allWeather = {};
+      const allGeo = {};
+
+      for (let i = 0; i < targetList.length; i += BATCH) {
         if (signal.aborted) break;
-        const batch = districtList.slice(i, i + BATCH);
-        const na = {}, nw = {}, ng = {};
+        const batch = targetList.slice(i, i + BATCH);
 
         await Promise.allSettled(batch.map(async d => {
           const lat  = parseFloat(d.latitude);
@@ -140,20 +145,21 @@ export default function BiharOutbreakDashboard() {
           if (!name || isNaN(lat) || isNaN(lon)) return;
           try {
             const res = await fetch(`${ALERTS_API}?lat=${lat}&lon=${lon}`, { signal });
-            if (!res.ok) { na[name] = []; return; }
+            if (!res.ok) { allAlerts[name] = []; return; }
             const data = await res.json();
-            // /alerts returns { alerts:[], weather:{}, geo:{} }
-            na[name] = data.alerts  ?? [];
-            nw[name] = data.weather ?? null;
-            ng[name] = data.geo     ?? null;
-          } catch { if (!signal.aborted) na[name] = []; }
+            allAlerts[name] = data.alerts  ?? [];
+            allWeather[name] = data.weather ?? null;
+            allGeo[name]     = data.geo     ?? null;
+          } catch { if (!signal.aborted) allAlerts[name] = []; }
         }));
 
-        if (!signal.aborted) {
-          setAlertsMap(prev  => ({ ...prev, ...na }));
-          setWeatherMap(prev => ({ ...prev, ...nw }));
-          setGeoMap(prev     => ({ ...prev, ...ng }));
-        }
+        await new Promise(r => setTimeout(r, 60));
+      }
+
+      if (!signal.aborted) {
+        setAlertsMap(prev => ({ ...prev, ...allAlerts }));
+        setWeatherMap(prev => ({ ...prev, ...allWeather }));
+        setGeoMap(prev => ({ ...prev, ...allGeo }));
       }
     } finally {
       if (!signal.aborted) setLoadingAlerts(false);
@@ -186,6 +192,28 @@ export default function BiharOutbreakDashboard() {
       level:   'district',
     });
 
+    // Lazy load district alerts if not already cached from initial load
+    if (!alertsMap[districtName]) {
+      const d = districts.find(x => x.name === districtName);
+      if (d) {
+        fetch(`${ALERTS_API}?lat=${d.latitude}&lon=${d.longitude}`)
+          .then(r => r.json())
+          .then(data => {
+            setAlertsMap(prev => ({ ...prev, [districtName]: data.alerts || [] }));
+            setWeatherMap(prev => ({ ...prev, [districtName]: data.weather || null }));
+            setGeoMap(prev => ({ ...prev, [districtName]: data.geo || null }));
+            setPanelData({
+              name:    districtName,
+              alerts:  data.alerts  ?? [],
+              weather: data.weather ?? null,
+              geo:     data.geo     ?? null,
+              level:   'district',
+            });
+          })
+          .catch(() => {});
+      }
+    }
+
     // ── Build block list directly from JSON (exact coordinates, unique names) ──
     const blocks = entry.blocks.map(b => ({
       name:      b.name,
@@ -195,7 +223,7 @@ export default function BiharOutbreakDashboard() {
     }));
     setBlockPoints(blocks);
 
-    // ── Fetch alerts for each block in batches ────────────────────────────────
+    // ── Fetch alerts for each block in small gentle batches ───────────────────
     setLoadingBlocks(true);
     if (blockAbortRef.current) blockAbortRef.current.abort();
     blockAbortRef.current = new AbortController();
@@ -203,25 +231,29 @@ export default function BiharOutbreakDashboard() {
 
     const BATCH = 5;
     try {
+      const allBlockAlerts = {};
+      const allBlockWeather = {};
+
       for (let i = 0; i < blocks.length; i += BATCH) {
         if (signal.aborted) break;
         const batch = blocks.slice(i, i + BATCH);
-        const ba = {}, bw = {};
 
         await Promise.allSettled(batch.map(async b => {
           try {
             const res = await fetch(`${ALERTS_API}?lat=${b.latitude}&lon=${b.longitude}`, { signal });
-            if (!res.ok) { ba[b.name] = []; return; }
+            if (!res.ok) { allBlockAlerts[b.name] = []; return; }
             const data = await res.json();
-            ba[b.name] = data.alerts  ?? [];
-            bw[b.name] = data.weather ?? null;
-          } catch { if (!signal.aborted) ba[b.name] = []; }
+            allBlockAlerts[b.name] = data.alerts  ?? [];
+            allBlockWeather[b.name] = data.weather ?? null;
+          } catch { if (!signal.aborted) allBlockAlerts[b.name] = []; }
         }));
 
-        if (!signal.aborted) {
-          setBlockAlertsMap(prev  => ({ ...prev, ...ba }));
-          setBlockWeatherMap(prev => ({ ...prev, ...bw }));
-        }
+        await new Promise(r => setTimeout(r, 50));
+      }
+
+      if (!signal.aborted) {
+        setBlockAlertsMap(allBlockAlerts);
+        setBlockWeatherMap(allBlockWeather);
       }
     } finally {
       if (!signal.aborted) setLoadingBlocks(false);

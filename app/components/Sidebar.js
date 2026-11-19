@@ -1,69 +1,32 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '../lib/AuthContext';
-import { ROLE_NAV } from '../lib/auth';
+import { usePathname } from 'next/navigation';
 import BRAND_CONFIG from '../config/branding';
 
-// Full nav definition — filtered per role below
-const ALL_NAV_ITEMS = [
-  { href: '/', label: 'Dashboard', icon: 'bi-grid-1x2-fill', section: null },
-  { section: 'Farmer Management' },
-  { href: '/farmers', label: 'Farmers', icon: 'bi-people-fill', roles: ['system_admin', 'fpo_admin', 'agronomist'] },
-  { href: '/farmers/new', label: 'Register Farmer', icon: 'bi-person-plus-fill', roles: ['system_admin', 'fpo_admin'] },
+// Public navigation definition — all features accessible without login
+const NAV_ITEMS = [
+  { section: 'Overview' },
+  { href: '/', label: 'Overview Portal', icon: 'bi-grid-fill' },
+
   { section: 'Climate Shocks' },
-  { href: '/weather', label: 'Rain Forecast', icon: 'bi-cloud-sun', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { href: '/frost', label: 'Ground Frost', icon: 'bi-thermometer-snow', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
+  { href: '/weather', label: 'Rain Forecast', icon: 'bi-cloud-sun' },
+  { href: '/frost', label: 'Ground Frost', icon: 'bi-thermometer-snow' },
+
   { section: 'Plant Health' },
-  { href: '/satellite?layer=NDVI', label: 'Vegetation Stress', icon: 'bi-flower2', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
-  { href: '/satellite?layer=NDWI', label: 'Water Stress', icon: 'bi-droplet-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
-  { href: '/satellite?layer=EVI2', label: 'Growth Monitoring', icon: 'bi-bar-chart-line-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist'] },
+  { href: '/satellite?layer=NDVI', label: 'Vegetation Stress', icon: 'bi-flower2' },
+  { href: '/satellite?layer=NDWI', label: 'Water Stress', icon: 'bi-droplet-fill' },
+  { href: '/satellite?layer=EVI2', label: 'Growth Monitoring', icon: 'bi-bar-chart-line-fill' },
   { href: '/advisories', label: 'Pest & Disease Warnings', icon: 'bi-shield-exclamation' },
+
   { section: 'Connect and Collaborate' },
   { href: '/produce', label: 'Produce Records', icon: 'bi-box-seam-fill' },
   { href: '/directories/storage', label: 'Storage Locations', icon: 'bi-snow' },
   { href: '/directories/equipment', label: 'Equipment Providers', icon: 'bi-truck-front' },
-  { href: '/directories/soil-labs', label: 'Soil Testing Labs', icon: 'bi-droplet-half', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { href: '/agro-waste', label: 'Agro-Waste', icon: 'bi-recycle', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { href: '/education', label: 'POP & Education', icon: 'bi-journal-richtext' },
+  { href: '/directories/soil-labs', label: 'Soil Testing Labs', icon: 'bi-droplet-half' },
+  { href: '/agro-waste', label: 'Agro-Waste', icon: 'bi-recycle' },
   { href: '/schemes', label: 'Govt Schemes', icon: 'bi-bank2' },
-  // { href: '/pop-library', label: 'POP Library', icon: 'bi-file-earmark-spreadsheet-fill', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { section: 'Communication' },
-  // { href: '/broadcasts', label: 'Broadcasts', icon: 'bi-megaphone-fill', roles: ['system_admin', 'fpo_admin'] },
-  { href: '/support', label: 'Support & Q&A', icon: 'bi-headset', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  { section: 'Knowledge & AI' },
-  { href: '/chatbot', label: 'AI Assistant', icon: 'bi-robot', roles: ['system_admin', 'fpo_admin', 'fpo', 'agronomist', 'farmer'] },
-  // { section: 'Organisation' },
-  // { href: '/fpos', label: 'FPOs', icon: 'bi-building', roles: ['system_admin'] },
- 
 ];
-
-const ROLE_COLORS = {
-  system_admin: '#1565C0',
-  fpo_admin: '#2E7D32',
-  fpo: '#6A1B9A',
-  aadhatiya: '#E65100',
-  agronomist: '#00695C',
-  farmer: '#558B2F',
-};
-
-const ROLE_LABELS = {
-  system_admin: 'System Admin',
-  fpo_admin: 'FPO Admin',
-  fpo: 'Only FPO',
-  aadhatiya: 'Aadhatiya / Dalal',
-  agronomist: 'Agronomist / R&D',
-  farmer: 'Farmer',
-};
-
-function isNavItemVisible(item, role) {
-  const allowed = ROLE_NAV[role];
-  if (!allowed) return false;
-  if (allowed === 'all') return true;
-  if (item.roles) return item.roles.includes(role);
-  return allowed.includes(item.href);
-}
 
 function closeSidebar() {
   const sidebar = document.getElementById('sidebar');
@@ -74,37 +37,12 @@ function closeSidebar() {
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { user } = useAuth();
-  const role = user?.role || 'system_admin';
 
-  // Close sidebar on route change (mobile navigation)
   const handleLinkClick = () => {
-    // Only close on mobile viewport
     if (window.innerWidth < 992) {
       closeSidebar();
     }
   };
-
-  // Filter items for this role; hide sections that have no visible children
-  const filteredItems = [];
-  let pendingSection = null;
-
-  for (const item of ALL_NAV_ITEMS) {
-    if (item.section !== undefined && !item.href) {
-      pendingSection = item;
-    } else {
-      if (isNavItemVisible(item, role)) {
-        if (pendingSection) {
-          filteredItems.push(pendingSection);
-          pendingSection = null;
-        }
-        filteredItems.push(item);
-      }
-    }
-  }
-
-  const roleColor = ROLE_COLORS[role] || '#2E7D32';
-  const roleLabel = ROLE_LABELS[role] || 'User';
 
   return (
     <>
@@ -124,7 +62,6 @@ export default function Sidebar() {
             <div className="sidebar-brand-text">{BRAND_CONFIG.name}</div>
             <div className="sidebar-brand-sub">{BRAND_CONFIG.subtitle}</div>
           </div>
-          {/* Close button visible only on mobile */}
           <button
             className="sidebar-close-btn d-lg-none"
             onClick={closeSidebar}
@@ -134,38 +71,33 @@ export default function Sidebar() {
           </button>
         </div>
 
-        {/* Logged-in user badge */}
-        {user && (
-          <div style={{
-            margin: '0 12px 8px',
-            padding: '10px 12px',
-            borderRadius: '10px',
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.09)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-          }}>
-            <div style={{
-              width: '34px', height: '34px', borderRadius: '10px',
-              background: roleColor,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '0.75rem', fontWeight: 700, color: '#fff', flexShrink: 0,
-            }}>
-              {user.initials}
-            </div>
-            <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {user.name}
-              </div>
-              <div style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap' }}>{roleLabel}</div>
-            </div>
-          </div>
-        )}
+        {/* Public Portal Badge */}
+        <div style={{
+          margin: '0 12px 12px',
+          padding: '8px 12px',
+          borderRadius: '10px',
+          background: 'rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.09)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+        }}>
+          <span style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: '#22c55e',
+            display: 'inline-block',
+            boxShadow: '0 0 8px #22c55e',
+          }} />
+          <span style={{ fontSize: '0.74rem', fontWeight: 600, color: 'rgba(255,255,255,0.85)', letterSpacing: '0.02em' }}>
+            Public Climate & Agri Portal
+          </span>
+        </div>
 
         <nav className="sidebar-nav">
-          {filteredItems.map((item, idx) => {
-            if (item.section !== undefined && !item.href) {
+          {NAV_ITEMS.map((item, idx) => {
+            if (item.section) {
               return (
                 <div key={idx} className="sidebar-section-label">
                   {item.section}
@@ -203,7 +135,7 @@ export default function Sidebar() {
             {BRAND_CONFIG.coverage}
           </div>
           <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', marginTop: '8px' }}>
-            {BRAND_CONFIG.version}
+            {BRAND_CONFIG.version} · Open Access
           </div>
         </div>
       </aside>

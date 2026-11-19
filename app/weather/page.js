@@ -9,6 +9,22 @@ const WeatherMap = dynamic(
   { ssr: false, loading: () => <div style={{ height: 400, background: '#e0e0e0', borderRadius: 12 }} /> }
 );
 
+const BASE_CHART_CONFIG = { displayModeBar: false, responsive: true };
+const COMMON_MARGIN = { t: 10, b: 40, l: 40, r: 20 };
+const COMMON_XAXIS = { type: 'date', tickformat: '%d/%m<br>%I %p', tickangle: 0, tickfont: { size: 10 } };
+
+const RAINFALL_LAYOUT = { margin: COMMON_MARGIN, autosize: true, xaxis: COMMON_XAXIS };
+const TEMP_LAYOUT = { margin: COMMON_MARGIN, autosize: true, xaxis: COMMON_XAXIS, legend: { orientation: 'h', y: -0.2 } };
+const PERCENT_LAYOUT = { margin: COMMON_MARGIN, autosize: true, yaxis: { range: [0, 100] }, xaxis: COMMON_XAXIS };
+const WIND_LAYOUT = {
+  margin: COMMON_MARGIN,
+  autosize: true,
+  yaxis: { domain: [0.25, 1], title: 'Speed (m/s)' },
+  yaxis2: { domain: [0, 0.15], showgrid: false, zeroline: false, showticklabels: false, range: [-1, 1] },
+  xaxis: COMMON_XAXIS,
+  showlegend: false
+};
+
 function getYesterdayDate() {
   const d = new Date();
   d.setDate(d.getDate() - 1);
@@ -165,14 +181,10 @@ export default function WeatherForecastPage() {
                         marker: {color: '#0000FF'},
                         name: 'Rainfall (mm)'
                       }]}
-                      layout={{
-                        margin: { t: 10, b: 40, l: 40, r: 20 },
-                        autosize: true,
-                        xaxis: { type: 'date', tickformat: '%d/%m<br>%I %p', tickangle: 0, tickfont: { size: 10 } }
-                      }}
+                      layout={RAINFALL_LAYOUT}
                       useResizeHandler={true}
                       style={{width: '100%', height: '100%'}}
-                      config={{ displayModeBar: false }}
+                      config={BASE_CHART_CONFIG}
                     />
                   </div>
                 </div>
@@ -199,15 +211,10 @@ export default function WeatherForecastPage() {
                           name: 'Bias-corrected'
                         }
                       ]}
-                      layout={{
-                        margin: { t: 10, b: 40, l: 40, r: 20 },
-                        autosize: true,
-                        xaxis: { type: 'date', tickformat: '%d/%m<br>%I %p', tickangle: 0, tickfont: { size: 10 } },
-                        legend: { orientation: 'h', y: -0.2 }
-                      }}
+                      layout={TEMP_LAYOUT}
                       useResizeHandler={true}
                       style={{width: '100%', height: '100%'}}
-                      config={{ displayModeBar: false }}
+                      config={BASE_CHART_CONFIG}
                     />
                   </div>
                 </div>
@@ -224,15 +231,10 @@ export default function WeatherForecastPage() {
                         marker: {color: '#008000'},
                         name: 'Relative Humidity'
                       }]}
-                      layout={{
-                        margin: { t: 10, b: 40, l: 40, r: 20 },
-                        autosize: true,
-                        yaxis: { range: [0, 100] },
-                        xaxis: { type: 'date', tickformat: '%d/%m<br>%I %p', tickangle: 0, tickfont: { size: 10 } }
-                      }}
+                      layout={PERCENT_LAYOUT}
                       useResizeHandler={true}
                       style={{width: '100%', height: '100%'}}
-                      config={{ displayModeBar: false }}
+                      config={BASE_CHART_CONFIG}
                     />
                   </div>
                 </div>
@@ -248,15 +250,10 @@ export default function WeatherForecastPage() {
                         marker: {color: '#800080'},
                         name: 'Cloud Cover (%)'
                       }]}
-                      layout={{
-                        margin: { t: 10, b: 40, l: 40, r: 20 },
-                        autosize: true,
-                        yaxis: { range: [0, 100] },
-                        xaxis: { type: 'date', tickformat: '%d/%m<br>%I %p', tickangle: 0, tickfont: { size: 10 } }
-                      }}
+                      layout={PERCENT_LAYOUT}
                       useResizeHandler={true}
                       style={{width: '100%', height: '100%'}}
-                      config={{ displayModeBar: false }}
+                      config={BASE_CHART_CONFIG}
                     />
                   </div>
                 </div>
@@ -293,17 +290,10 @@ export default function WeatherForecastPage() {
                           yaxis: 'y2'
                         }
                       ]}
-                      layout={{
-                        margin: { t: 10, b: 40, l: 40, r: 20 },
-                        autosize: true,
-                        yaxis: { domain: [0.25, 1], title: 'Speed (m/s)' },
-                        yaxis2: { domain: [0, 0.15], showgrid: false, zeroline: false, showticklabels: false, range: [-1, 1] },
-                        xaxis: { type: 'date', tickformat: '%d/%m<br>%I %p', tickangle: 0, tickfont: { size: 10 } },
-                        showlegend: false
-                      }}
+                      layout={WIND_LAYOUT}
                       useResizeHandler={true}
                       style={{width: '100%', height: '100%'}}
-                      config={{ displayModeBar: false }}
+                      config={BASE_CHART_CONFIG}
                     />
                   </div>
                 </div>

@@ -4,9 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "NODE_OPTIONS='--max-old-space-size=2560' next dev",
+    "build": "NODE_OPTIONS='--max-old-space-size=2560' next build",
+    "start": "NODE_OPTIONS='--max-old-space-size=2560' next start",
     "lint": "eslint",
     "setup-db": "node --experimental-vm-modules scripts/setup-db.js",
     "seed": "node --experimental-vm-modules scripts/seed.js"

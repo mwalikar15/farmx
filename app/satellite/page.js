@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 
@@ -57,8 +57,8 @@ function InfoChip({ icon, label, value, accent }) {
   );
 }
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
-export default function SatelliteMonitoringPage() {
+// ─── Main Content ─────────────────────────────────────────────────────────────
+function SatelliteMonitoringContent() {
   const searchParams = useSearchParams();
   const defaultLayer = (searchParams.get('layer') || 'NDVI').toUpperCase();
 
@@ -364,5 +364,13 @@ export default function SatelliteMonitoringPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function SatelliteMonitoringPage() {
+  return (
+    <Suspense fallback={<Spinner label="Loading satellite view…" />}>
+      <SatelliteMonitoringContent />
+    </Suspense>
   );
 }

@@ -134,6 +134,7 @@ export default function PestOutbreakMap({
   const mapRef       = useRef(null);
   const markerLayer  = useRef(null);
   const readyRef     = useRef(false);
+  const LRef         = useRef(null);
 
   // ── Init Leaflet once ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -142,6 +143,7 @@ export default function PestOutbreakMap({
       try {
         // Import Leaflet from the installed npm package (no CDN needed)
         const L = (await import('leaflet')).default;
+        LRef.current = L;
 
         if (destroyed || !containerRef.current) return;
 
@@ -217,7 +219,7 @@ export default function PestOutbreakMap({
   // ── Draw markers whenever data or filters change ──────────────────────────
   const drawMarkers = useCallback(async () => {
     if (!readyRef.current || !markerLayer.current) return;
-    const L     = (await import('leaflet')).default;
+    const L     = LRef.current || (await import('leaflet')).default;
     const layer = markerLayer.current;
     layer.clearLayers();
     const isBlock = drillLevel !== 'state';
