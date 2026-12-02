@@ -65,7 +65,7 @@ echo "==> 3/6 Installing Python & Node.js packages and building Next.js..."
 export DEBIAN_FRONTEND=noninteractive
 export NODE_ENV=production
 
-pip3 install --no-cache-dir --break-system-packages -r /var/www/advisory-api/requirements.txt
+pip3 install --no-cache-dir --break-system-packages --ignore-installed -r /var/www/advisory-api/requirements.txt
 rm -rf /usr/local/lib/python3.12/dist-packages/googleapiclient/discovery_cache/documents
 find /usr/local/lib/python3.12/dist-packages/ -type d \( -name "tests" -o -name "test" -o -name "testing" \) -exec rm -rf {} + 2>/dev/null || true
 rm -rf /root/.cache
