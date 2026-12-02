@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node .next/standalone/server.js",
     "lint": "eslint",
     "setup-db": "node --experimental-vm-modules scripts/setup-db.js",
     "seed": "node --experimental-vm-modules scripts/seed.js"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { withBase } from '../lib/basePath';
 
 const LayerPanel = dynamic(
   () => import('../components/satellite/LayerPanel'),
@@ -11,12 +12,6 @@ const LayerPanel = dynamic(
 // ─── Fixed polygon ───────────────────────────────────────────────────────────
 const POLYGON_ID = '6a7191330ece80bf4ce037b7';
 const DAYS = 30;
-
-// ─── AgroMonitoring config from .env.local ───────────────────────────────────
-const AGRO_BASE_URL = process.env.NEXT_PUBLIC_AGROMONITORING_BASE_URL || '';
-const AGRO_APP_ID = process.env.NEXT_PUBLIC_AGROMONITORING_APP_ID || '';
-const IMAGE_SEARCH_URL = AGRO_BASE_URL ? `${AGRO_BASE_URL}/image/search` : '';
-const POLYGON_API_URL = AGRO_BASE_URL ? `${AGRO_BASE_URL}/polygons/${POLYGON_ID}` : '';
 
 // ─── Tiny shared components ───────────────────────────────────────────────────
 function Spinner({ label = 'Loading…' }) {
@@ -61,34 +56,33 @@ export default function SatelliteMonitoringPage() {
   const [plot, setPlot] = useState(null);   // { polygonId, boundary, meta }
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [errMsg, setErrMsg] = useState('');
+  const [agroConfig, setAgroConfig] = useState(null); // { appId, baseUrl }
 
-  // Fetch polygon info from AgroMonitoring to get boundary + metadata
+  // Fetch runtime config and polygon info from AgroMonitoring
   useEffect(() => {
-    if (!AGRO_BASE_URL || !AGRO_APP_ID) {
-      // Env vars missing — still render the panel with polygon ID only (no map boundary)
-      setPlot({ polygonId: POLYGON_ID, boundary: null });
-      setStatus('ready');
-      return;
-    }
+    async function loadConfigAndPolygon() {
+      try {
+        const cfgRes = await fetch(withBase('/api/agro/config'));
+        const cfg = await cfgRes.json();
+        setAgroConfig(cfg);
 
-    const url = `${POLYGON_API_URL}?appid=${encodeURIComponent(AGRO_APP_ID)}`;
+        if (!cfg?.appId) {
+          setPlot({ polygonId: POLYGON_ID, boundary: null });
+          setStatus('ready');
+          return;
+        }
 
-    fetch(url)
-      .then(async res => {
+        const baseUrl = cfg.baseUrl || 'https://api.agromonitoring.com/agro/1.0';
+        const url = `${baseUrl}/polygons/${POLYGON_ID}?appid=${encodeURIComponent(cfg.appId)}`;
+
+        const res = await fetch(url);
         const data = await res.json();
         if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
-        return data;
-      })
-      .then(data => {
-        // AgroMonitoring polygon response shape:
-        // { id, name, area, geo_json: { type: "Feature", ... } }
-        const geoJson = data.geo_json || null;
+
+        const boundary = data.geo_json || null;
         const area = data.area;       // m²
         const name = data.name || `Polygon ${POLYGON_ID.slice(0, 8)}`;
         const createdAt = data.created_at;
-
-        // geo_json is already a Feature, so we can use it directly
-        const boundary = geoJson;
 
         setPlot({
           polygonId: POLYGON_ID,
@@ -96,13 +90,14 @@ export default function SatelliteMonitoringPage() {
           meta: { name, area, createdAt },
         });
         setStatus('ready');
-      })
-      .catch(err => {
-        // Still show the panel even if the polygon fetch fails
+      } catch (err) {
         setPlot({ polygonId: POLYGON_ID, boundary: null });
         setErrMsg(err?.message || 'Could not fetch polygon info');
         setStatus('ready');
-      });
+      }
+    }
+
+    loadConfigAndPolygon();
   }, []);
 
   const ACRES_PER_HECTARE = 2.47105381;
@@ -310,14 +305,13 @@ export default function SatelliteMonitoringPage() {
         </div>
 
         {/* ── Warnings ─────────────────────────────────────── */}
-        {(!AGRO_BASE_URL || !AGRO_APP_ID) && (
+        {status !== 'loading' && !agroConfig?.appId && (
           <div className="sat-warn-bar"
             style={{ background: 'linear-gradient(90deg,#FFF3E0,#FFFBEF)', borderLeft: '4px solid #F5A623', color: '#7C4A00' }}>
             <i className="bi bi-exclamation-triangle-fill" style={{ color: '#F5A623', fontSize: '1.05rem' }} />
             <span>
               <strong>API not configured.</strong>{' '}
-              Add <code>NEXT_PUBLIC_AGROMONITORING_BASE_URL</code> and{' '}
-              <code>NEXT_PUBLIC_AGROMONITORING_APP_ID</code> to <code>.env.local</code> and restart.
+              Add <code>NEXT_PUBLIC_AGROMONITORING_APP_ID</code> to <code>/etc/agriconnect/secrets/agriconnect.env</code> (or <code>.env.local</code>) and restart.
             </span>
           </div>
         )}
@@ -350,8 +344,8 @@ export default function SatelliteMonitoringPage() {
               <LayerPanel
                 key={POLYGON_ID}
                 plot={plot}
-                imageSearchUrl={IMAGE_SEARCH_URL}
-                apiKey={AGRO_APP_ID}
+                imageSearchUrl={agroConfig?.baseUrl ? `${agroConfig.baseUrl}/image/search` : 'https://api.agromonitoring.com/agro/1.0/image/search'}
+                apiKey={agroConfig?.appId || ''}
                 days={DAYS}
               />
             )}

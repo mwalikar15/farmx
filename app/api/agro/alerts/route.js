@@ -5,7 +5,7 @@
 
 export const runtime = 'nodejs';
 
-const AGRO_API_URL = process.env.AGRO_API_URL;
+const AGRO_API_URL = process.env.AGRO_API_URL || process.env.ADVISORY_API_URL || 'http://127.0.0.1:8000';
 
 export async function GET(request) {
   if (!AGRO_API_URL) {
