@@ -107,8 +107,34 @@ if [[ -f /etc/agriconnect/secrets/agriconnect.env ]]; then
 fi
 
 echo "==> 5/6 Creating PostgreSQL + PostGIS database and schema..."
+if ! command -v pg_isready >/dev/null 2>&1; then
+  echo "Error: pg_isready not found. Ensure postgresql-client is installed." >&2
+  exit 1
+fi
+
+if command -v pg_lsclusters >/dev/null 2>&1 && [[ -z "$(pg_lsclusters -h)" ]]; then
+  PG_VER="$(ls -1 /usr/lib/postgresql 2>/dev/null | sort -V | tail -n 1 || true)"
+  if [[ -n "$PG_VER" ]]; then
+    echo "   No PostgreSQL cluster found; initializing ${PG_VER}/main..."
+    pg_createcluster "$PG_VER" main --start
+  fi
+fi
+
 systemctl start postgresql
-until pg_isready -h 127.0.0.1 -p 5432 >/dev/null 2>&1; do sleep 1; done
+READY=false
+for _ in $(seq 1 30); do
+  if pg_isready -h 127.0.0.1 -p 5432 >/dev/null 2>&1; then
+    READY=true
+    break
+  fi
+  sleep 1
+done
+if [[ "$READY" != true ]]; then
+  echo "Error: PostgreSQL did not become ready on 127.0.0.1:5432 within 30s." >&2
+  pg_lsclusters || true
+  journalctl -u "postgresql*" -n 30 --no-pager || true
+  exit 1
+fi
 
 su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'\" | grep -q 1" || \
   su - postgres -c "psql -c \"CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASS}';\""
