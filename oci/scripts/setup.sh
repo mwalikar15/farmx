@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # AgriConnect Instance Setup Script
-# Located at oci/code/setup.sh in the agriconnect repo (branch: agriconnect-oci-container-compitable).
-# Run inside a booted Shellbox MicroVM after adding its public SSH key to GitLab:
-#   /var/www/agriconnect/oci/code/setup.sh [--seed]
+# Located at oci/scripts/setup.sh (also packaged in oci-files.tar.gz).
+# Run inside a booted Shellbox MicroVM:
+#   /tmp/oci/scripts/setup.sh [--seed]
 # ==============================================================================
 set -euo pipefail
 
@@ -14,10 +14,10 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-ADVISORY_REPO="${ADVISORY_REPO:-git@gitlab.com:mwalikar15/disease-pest-pop-imd-advisory-api-v3.git}"
-AGRICONNECT_REPO="${AGRICONNECT_REPO:-git@gitlab.com:mwalikar15/agriconnect.git}"
-ADVISORY_BRANCH="${ADVISORY_BRANCH:-pest-and-diseases-uttarpradesh-data-fix}"
-AGRICONNECT_BRANCH="${AGRICONNECT_BRANCH:-agriconnect-oci-container-compitable}"
+DISEASE_API_REPO="${DISEASE_API_REPO:-https://github.com/mwalikar15/disease-api.git}"
+FARMX_REPO="${FARMX_REPO:-https://github.com/mwalikar15/farmx.git}"
+DISEASE_API_BRANCH="${DISEASE_API_BRANCH:-main}"
+FARMX_BRANCH="${FARMX_BRANCH:-main}"
 
 DB_USER="${DB_USER:-agriconnect}"
 DB_PASS="${DB_PASS:-agriconnect123}"
@@ -31,6 +31,7 @@ sync_repo() {
   local branch="${3:-}"
 
   if [[ -d "$dest_dir/.git" ]]; then
+    git -c safe.directory="$dest_dir" -C "$dest_dir" remote set-url origin "$repo_url"
     git -c safe.directory="$dest_dir" -C "$dest_dir" fetch --all --prune
     if [[ -n "$branch" ]]; then
       git -c safe.directory="$dest_dir" -C "$dest_dir" checkout "$branch"
@@ -48,18 +49,15 @@ sync_repo() {
   fi
 }
 
-echo "==> 1/6 Creating base directories and trusting GitLab SSH host key..."
+echo "==> 1/6 Creating base directories..."
 mkdir -p /etc/agriconnect/secrets /var/www /var/www/vhosts/htdocs /root/.ssh
 chmod 0750 /etc/agriconnect/secrets
 chown root:www-data /etc/agriconnect/secrets
 chmod 700 /root/.ssh
-if ! ssh-keygen -F gitlab.com >/dev/null 2>&1; then
-  ssh-keyscan -H gitlab.com >> /root/.ssh/known_hosts 2>/dev/null
-fi
 
 echo "==> 2/6 Cloning application repositories..."
-sync_repo "$ADVISORY_REPO" "/var/www/advisory-api" "$ADVISORY_BRANCH"
-sync_repo "$AGRICONNECT_REPO" "/var/www/agriconnect" "$AGRICONNECT_BRANCH"
+sync_repo "$DISEASE_API_REPO" "/var/www/advisory-api" "$DISEASE_API_BRANCH"
+sync_repo "$FARMX_REPO" "/var/www/agriconnect" "$FARMX_BRANCH"
 
 echo "==> 3/6 Installing Python & Node.js packages and building Next.js..."
 export DEBIAN_FRONTEND=noninteractive
@@ -84,10 +82,10 @@ ln -s .next/standalone/node_modules ./node_modules
 chown -R www-data:www-data /var/www/advisory-api /var/www/agriconnect /var/www/vhosts
 
 echo "==> 4/6 Installing Nginx & systemd configurations..."
-if [[ -d "/var/www/agriconnect/oci/nginx" && -d "/var/www/agriconnect/oci/systemd" ]]; then
-  OCI_DIR="/var/www/agriconnect/oci"
-elif [[ -d "$SCRIPT_DIR/../nginx" && -d "$SCRIPT_DIR/../systemd" ]]; then
+if [[ -d "$SCRIPT_DIR/../nginx" && -d "$SCRIPT_DIR/../systemd" ]]; then
   OCI_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+elif [[ -d "/var/www/agriconnect/oci/nginx" && -d "/var/www/agriconnect/oci/systemd" ]]; then
+  OCI_DIR="/var/www/agriconnect/oci"
 else
   OCI_DIR="$SCRIPT_DIR"
 fi
@@ -104,6 +102,9 @@ chmod 0644 /etc/systemd/system/advisory-fastapi.service /etc/systemd/system/agri
 # Link runtime secrets if already present in /etc/agriconnect/secrets/
 if [[ -f /etc/agriconnect/secrets/agriconnect.env ]]; then
   ln -sf /etc/agriconnect/secrets/agriconnect.env /var/www/agriconnect/.env.local
+fi
+if [[ -f /etc/agriconnect/secrets/advisory.env ]]; then
+  ln -sf /etc/agriconnect/secrets/advisory.env /var/www/advisory-api/.env
 fi
 
 echo "==> 5/6 Creating PostgreSQL + PostGIS database and schema..."
